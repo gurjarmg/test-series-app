@@ -35,7 +35,7 @@
   try {
     const cached = localStorage.getItem(CACHE_KEY);
     if (cached && cached.trim().toLowerCase().startsWith('<!doctype html')) {
-      mount(cached);
+      setTimeout(() => mount(cached), 0);
       return;
     }
   } catch (e) {} 
