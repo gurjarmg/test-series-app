@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#3B49DF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ExamPro — Test Series App</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --primary: #3B49DF;
+    --primary-dark: #2E3BC7;
+    --primary-soft: #EEF0FF;
+    --teal: #0EA5A4;
+    --teal-soft: #E6F7F7;
+    --amber: #F59E0B;
+    --amber-soft: #FEF3C7;
+    --green: #10B981;
+    --green-soft: #ECFDF5;
+    --red: #EF4444;
+    --red-soft: #FEF2F2;
+    --purple: #7C3AED;
+    --purple-soft: #F3E8FF;
+    --text: #0F172A;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #E2E8F0;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  .app-shell {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+    box-shadow: 0 12px 40px rgba(15, 23, 42, 0.14);
+  }
+  @media (max-width: 460px) {
+    body { background: var(--bg); }
+    .app-shell { max-width: 100%; box-shadow: none; }
+  }
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding-bottom: 86px;
+    animation: fadeIn 0.18s ease;
+  }
+  .screen.active { display: flex; }
+  .screen.no-nav { padding-bottom: 24px; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.4px; color: var(--text); }
+  h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; color: var(--text); }
+  h3 { font-size: 16px; font-weight: 700; color: var(--text); }
+  .muted { color: var(--text-muted); font-size: 13.5px; font-weight: 500; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    gap: 8px;
+  }
+  .topbar.transparent { background: var(--bg); border-bottom: none; }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.plain { border: none; background: transparent; width: 34px; height: 34px; }
+  .icon-btn.compact { width: 30px; height: 30px; border-radius: 9px; font-size: 13px; }
+
+  .lang-pill {
+    display: inline-flex;
+    background: #E2E8F0;
+    border-radius: 999px;
+    padding: 2px;
+    cursor: pointer;
+    border: none;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .lang-pill span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .lang-pill span.on { background: var(--primary); color: #fff; }
+
+  .content { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 13px 18px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: var(--surface); color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-danger-soft { background: var(--red-soft); color: var(--red); border: 1px solid #FECACA; padding: 6px 11px; font-size: 13px; font-weight: 700; border-radius: 9px; cursor: pointer; }
+  .btn-ai { background: linear-gradient(135deg, var(--primary), var(--teal)); color: #fff; }
+  .btn-sm { padding: 9px 15px; font-size: 13.5px; border-radius: 11px; }
+  .btn-full { width: 100%; }
+  .btn-link { background: transparent; color: var(--primary); font-size: 15px; font-weight: 700; border: none; cursor: pointer; padding: 8px; }
+
+  .exam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .exam-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: var(--shadow);
+  }
+  .exam-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .exam-card .check {
+    position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--primary); color: #fff; display: none; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+  }
+  .exam-card.selected .check { display: flex; }
+  .exam-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .exam-card.selected .exam-icon { background: #fff; }
+  .exam-name { font-size: 15.5px; font-weight: 700; }
+
+  .exam-dropdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    max-width: 155px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .date-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--teal));
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .hero-carousel {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .hero-carousel::-webkit-scrollbar { display: none; }
+  .hero-card {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    background: linear-gradient(135deg, #3B49DF 0%, #2432B8 100%);
+    border-radius: 22px;
+    padding: 20px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 10px 24px rgba(59, 73, 223, 0.25);
+  }
+  .hero-card.prev-slide {
+    background: linear-gradient(135deg, #0F766E 0%, #0EA5A4 100%);
+    box-shadow: 0 10px 24px rgba(14, 165, 164, 0.22);
+  }
+  .hero-badges { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .live-badge {
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .live-badge.latest { background: var(--red); }
+  .upload-date-badge {
+    background: rgba(255,255,255,0.16);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .hero-title { font-size: 21px; font-weight: 800; line-height: 1.25; }
+  .hero-sub { font-size: 14px; opacity: 0.9; font-weight: 500; }
+  .hero-btn {
+    background: #fff;
+    color: var(--primary);
+    border: none;
+    border-radius: 13px;
+    padding: 13px;
+    font-size: 15.5px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 2px;
+  }
+  .hero-card.prev-slide .hero-btn { color: #0F766E; }
+  .carousel-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+  .carousel-dots span { width: 7px; height: 7px; border-radius: 999px; background: #CBD5E1; transition: all 0.2s; }
+  .carousel-dots span.on { width: 20px; background: var(--primary); }
+
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .quick-card {
+    border-radius: var(--radius-lg);
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: transform 0.12s;
+  }
+  .quick-card:active { transform: scale(0.97); }
+  .quick-card.teal { background: #E6F7F7; border-color: #C3ECEC; }
+  .quick-card.amber { background: #FEF6E4; border-color: #FDE2AA; }
+  .quick-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+  .quick-card.teal .quick-icon { background: #C8EFEF; color: var(--teal); }
+  .quick-card.amber .quick-icon { background: #FDE5B1; color: #D97706; }
+  .quick-label { font-size: 16.5px; font-weight: 700; color: var(--text); }
+
+  .tabs-bar { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 12px; }
+  .tab-btn {
+    flex: 1; background: transparent; border: none; padding: 13px 8px;
+    font-size: 15px; font-weight: 700; color: var(--text-muted); cursor: pointer; position: relative;
+  }
+  .tab-btn.active { color: var(--primary); }
+  .tab-btn.active::after {
+    content: ""; position: absolute; left: 18px; right: 18px; bottom: 0; height: 3px;
+    background: var(--primary); border-radius: 3px 3px 0 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .subj-group-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin: 6px 0 2px;
+  }
+  .test-card { display: flex; flex-direction: column; gap: 10px; }
+  .test-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; }
+
+  .subject-pills {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subject-pills::-webkit-scrollbar { display: none; }
+  .subject-pills.hidden { display: none; }
+  .pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pill.green.active { background: var(--green-soft); color: #047857; border-color: var(--green); }
+  .pill.red.active { background: var(--red-soft); color: #B91C1C; border-color: var(--red); }
+
+  .compact-timer-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 3px 9px 3px 4px;
+    border-radius: 10px;
+  }
+
+  .q-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .marks-badge { font-size: 12.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: #F1F5F9; }
+  .marks-badge .pos { color: var(--green); }
+  .marks-badge .neg { color: var(--red); }
+
+  .q-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .options-list { display: flex; flex-direction: column; gap: 11px; }
+  .option-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+  .option-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option-card.correct { border-color: var(--green); background: var(--green-soft); }
+  .option-card.wrong { border-color: var(--red); background: var(--red-soft); }
+  .opt-letter {
+    width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 800; flex-shrink: 0; background: var(--surface);
+  }
+  .option-card.selected .opt-letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .option-card.correct .opt-letter { background: var(--green); border-color: var(--green); color: #fff; }
+  .option-card.wrong .opt-letter { background: var(--red); border-color: var(--red); color: #fff; }
+  .opt-tag { margin-left: auto; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .opt-tag.correct { background: #D1FAE5; color: #047857; }
+  .opt-tag.wrong { background: #FEE2E2; color: #B91C1C; }
+
+  .sticky-footer {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 30;
+  }
+
+  .score-card { display: flex; align-items: center; justify-content: space-around; gap: 18px; }
+  .ring-wrap { position: relative; width: 124px; height: 124px; flex-shrink: 0; }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .ring-score { font-size: 22px; font-weight: 800; }
+  .ring-sub { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+  .breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bd-tile {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .bd-val { font-size: 20px; font-weight: 800; }
+  .bd-lbl { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+
+  .subj-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .subj-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .status-pill { padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .status-pill.strong { background: var(--green-soft); color: #047857; }
+  .status-pill.weak { background: var(--red-soft); color: #B91C1C; }
+
+  .history-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  .history-card:active { transform: scale(0.99); }
+
+  .switch-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .switch { width: 40px; height: 22px; border-radius: 999px; background: #CBD5E1; position: relative; transition: background 0.2s; }
+  .switch.on { background: var(--teal); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .switch.on::after { transform: translateX(18px); }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 24px calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 25;
+  }
+  .bottom-nav.hidden { display: none; }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 12.5px; font-weight: 700;
+  }
+  .nav-pill { padding: 4px 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+  .nav-item.active { color: var(--primary); }
+  .nav-item.active .nav-pill { background: var(--primary-soft); color: var(--primary); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    display: none; align-items: flex-end; justify-content: center; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 440px; background: var(--surface);
+    border-radius: 24px 24px 0 0; padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; gap: 14px; max-height: 84vh; overflow-y: auto;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(35px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+  .pal-dot { height: 42px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg); font-size: 14.5px; font-weight: 800; cursor: pointer; }
+  .pal-dot.answered { background: var(--green); border-color: var(--green); color: #fff; }
+  .pal-dot.review { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .pal-dot.current { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+  .select-field {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+  }
+  .select-field:focus { border-color: var(--primary); }
+
+  .trick-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--amber-soft);
+    border: 1px solid #FDE2AA;
+    font-size: 14px;
+    font-weight: 600;
+    color: #92400E;
+  }
+
+  .toast {
+    position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: #fff; padding: 9px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600; z-index: 60; display: none; white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+  }
+  .toast.show { display: block; }
+
+  .search-input {
+    width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--border);
+    font-size: 14.5px; font-family: inherit; outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="toast" class="toast"></div>
+
+  <!-- STEP 1: EXAM SELECTION -->
+  <section id="screen-onboarding" class="screen no-nav active">
+    <div class="topbar transparent">
+      <div class="topbar-left">
+        <button class="icon-btn" id="btn-onboard-back" aria-label="Back">←</button>
+      </div>
+      <div class="topbar-right">
+        <button class="lang-pill" id="toggle-lang-1" aria-label="Switch Language">
+          <span data-l="en">EN</span>
+          <span class="on" data-l="hi">हिं</span>
+        </button>
+      </div>
+    </div>
+    <div class="content">
+      <h1 id="t-select-exam">Select Your Exam</h1>
+      <div class="exam-grid" id="exam-grid"></div>
+      <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px; padding-top:14px;">
+        <button class="btn btn-primary btn-full" id="btn-continue">Continue</button>
+        <button class="btn-link" id="btn-skip">Skip</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: HOME DASHBOARD -->
+  <section id="screen-home" class="screen">
+    <div class="topbar transparent">
+      <div class="topbar-left">
+        <button class="exam-dropdown" id="btn-exam-switcher">
+          <span>🎓</span>
+          <span id="home-exam-name" style="overflow:hidden; text-overflow:ellipsis;">Rajasthan CET</span>
+          <span>▾</span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn plain" id="btn-sync-live" title="Sync Latest Tests" style="font-size:17px;">↻</button>
+        <div class="date-pill" id="home-live-date">📅 18 Dec</div>
+        <div class="avatar" id="btn-profile-avatar" title="Developer Info">M</div>
+      </div>
+    </div>
+    <div class="content">
+      <div>
+        <div class="hero-carousel" id="hero-carousel"></div>
+        <div class="carousel-dots" id="carousel-dots"></div>
+      </div>
+
+      <div class="quick-grid">
+        <div class="quick-card teal" id="qa-pyq">
+          <div class="quick-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+          </div>
+          <div class="quick-label">PYQ Papers</div>
+        </div>
+        <div class="quick-card amber" id="qa-custom">
+          <div class="quick-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+          </div>
+          <div class="quick-label">Custom Test</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: PYQ SCREEN -->
+  <section id="screen-tests" class="screen no-nav">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn plain" id="btn-tests-back">←</button>
+        <h2 style="color:var(--primary);">PYQ</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn plain" id="btn-toggle-search" aria-label="Search">🔍</button>
+      </div>
+    </div>
+    <div id="search-box-wrap" style="display:none; padding:10px 18px 0; background:var(--surface);">
+      <input type="text" id="test-search-input" class="search-input" placeholder="Search tests or topics...">
+    </div>
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="full">Full Test</button>
+      <button class="tab-btn" data-tab="subject">Subject Wise</button>
+    </div>
+    <div class="content" id="test-list"></div>
+  </section>
+
+  <!-- STEP 4: LIVE MOCK TEST -->
+  <section id="screen-live" class="screen no-nav" style="padding-bottom:88px;">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="compact-timer-wrap">
+          <button class="icon-btn compact" id="btn-pause" title="Pause">⏸</button>
+          <strong id="live-timer" style="font-size:14px; font-variant-numeric:tabular-nums;">15:00</strong>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="lang-pill" id="toggle-lang-live">
+          <span data-l="en">EN</span>
+          <span class="on" data-l="hi">हिं</span>
+        </button>
+        <button class="icon-btn plain" id="btn-open-palette" title="Question Palette">⊞</button>
+        <button class="btn-danger-soft" id="btn-submit-test">Submit</button>
+      </div>
+    </div>
+    <div class="subject-pills" id="live-subject-pills"></div>
+    <div class="content">
+      <div class="q-meta-row">
+        <strong id="live-q-num" style="font-size:15.5px;">Q. 1 / 10</strong>
+        <span class="marks-badge"><span class="pos">+2</span> / <span class="neg">-0.33</span></span>
+      </div>
+      <div class="q-box" id="live-q-text"></div>
+      <div class="options-list" id="live-options"></div>
+    </div>
+    <div class="sticky-footer">
+      <button class="btn btn-outline btn-sm" id="btn-mark-review" style="border-color:var(--purple); color:var(--purple);">📊 Review</button>
+      <button class="btn btn-primary btn-sm" id="btn-save-next" style="flex:1;">Save &amp; Next →</button>
+    </div>
+  </section>
+
+  <!-- STEP 5A: RESULTS LIST -->
+  <section id="screen-results-list" class="screen">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2>My Results</h2>
+      </div>
+    </div>
+    <div class="content" id="results-history-list"></div>
+  </section>
+
+  <!-- STEP 5B: DETAILED RESULT -->
+  <section id="screen-result" class="screen no-nav" style="padding-bottom:88px;">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn plain" id="btn-result-back">←</button>
+        <h2 id="result-title">Mock Result</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn plain" id="btn-share-result" title="Share">⤴</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="card score-card">
+        <div class="ring-wrap">
+          <svg width="124" height="124" viewBox="0 0 124 124">
+            <circle cx="62" cy="62" r="52" fill="none" stroke="#E2E8F0" stroke-width="11"/>
+            <circle id="score-ring-arc" cx="62" cy="62" r="52" fill="none" stroke="url(#grad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 62 62)"/>
+            <defs>
+              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3B49DF"/>
+                <stop offset="100%" stop-color="#0EA5A4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-score" id="res-score">0 / 20</div>
+            <div class="ring-sub">Score</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-start;">
+          <div style="font-size:13px; font-weight:700; color:var(--text-muted);">ACCURACY</div>
+          <div id="res-accuracy" style="font-size:32px; font-weight:800; color:var(--teal); line-height:1;">0%</div>
+          <div id="res-date-lbl" class="muted" style="font-size:12.5px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Test Breakdown</h3>
+        <div class="breakdown-grid">
+          <div class="bd-tile">
+            <span class="bd-val" id="bd-attempted" style="color:var(--primary);">0</span>
+            <span class="bd-lbl">Attempted</span>
+          </div>
+          <div class="bd-tile">
+            <span class="bd-val" id="bd-unattempted" style="color:var(--text-muted);">0</span>
+            <span class="bd-lbl">Unattempted</span>
+          </div>
+          <div class="bd-tile" style="background:var(--green-soft); border-color:#A7F3D0;">
+            <span class="bd-val" id="bd-correct" style="color:#047857;">0</span>
+            <span class="bd-lbl" style="color:#047857;">Correct</span>
+          </div>
+          <div class="bd-tile" style="background:var(--red-soft); border-color:#FECACA;">
+            <span class="bd-val" id="bd-incorrect" style="color:#B91C1C;">0</span>
+            <span class="bd-lbl" style="color:#B91C1C;">Incorrect</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:6px;">Subject Performance</h3>
+        <div id="subject-perf-list"></div>
+      </div>
+    </div>
+    <div class="sticky-footer">
+      <button class="btn btn-outline btn-sm" id="btn-reattempt-wrong" style="flex:1;">Re-attempt Wrong</button>
+      <button class="btn btn-primary btn-sm" id="btn-view-solutions" style="flex:1;">Solutions</button>
+    </div>
+  </section>
+
+  <!-- STEP 6: SOLUTIONS -->
+  <section id="screen-solutions" class="screen no-nav" style="padding-bottom:88px;">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn plain" id="btn-sol-back">←</button>
+        <h2>Solutions</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="lang-pill" id="toggle-lang-sol">
+          <span data-l="en">EN</span>
+          <span class="on" data-l="hi">हिं</span>
+        </button>
+        <div class="switch-wrap" id="btn-toggle-reattempt">
+          <span>Retry</span>
+          <div class="switch" id="reattempt-switch"></div>
+        </div>
+      </div>
+    </div>
+    <div class="subject-pills" id="sol-filters">
+      <button class="pill active" data-f="all">All (<span id="cnt-all">0</span>)</button>
+      <button class="pill green" data-f="correct">Correct (<span id="cnt-cor">0</span>)</button>
+      <button class="pill red" data-f="wrong">Wrong (<span id="cnt-wrg">0</span>)</button>
+    </div>
+    <div class="content" id="sol-body"></div>
+    <div class="sticky-footer">
+      <button class="btn btn-outline btn-sm" id="btn-sol-prev">← Prev</button>
+      <button class="btn btn-ai btn-sm" id="btn-ask-ai" style="flex:1;">✨ Ask AI</button>
+      <button class="btn btn-outline btn-sm" id="btn-sol-next">Next →</button>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAVIGATION (2 TABS ONLY: Home & Results) -->
+  <nav class="bottom-nav hidden" id="bottom-nav">
+    <button class="nav-item active" data-nav="home">
+      <span class="nav-pill">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-nav="results-list">
+      <span class="nav-pill">📊</span>
+      <span>Results</span>
+    </button>
+  </nav>
+
+  <!-- DEVELOPER PROFILE SHEET -->
+  <div class="modal-backdrop" id="modal-dev">
+    <div class="sheet" style="text-align:center; align-items:center;">
+      <div class="avatar" style="width:68px; height:68px; font-size:28px;">M</div>
+      <div>
+        <div style="font-size:12px; font-weight:800; color:var(--primary); letter-spacing:0.6px; margin-bottom:4px;">APP DEVELOPER</div>
+        <h2 style="font-size:22px; letter-spacing:0.4px;" id="dev-name">MOHIT GURJAR</h2>
+        <div style="margin-top:6px; font-size:16px; font-weight:700; color:var(--teal);" id="dev-telegram">@mohitgurjarv</div>
+      </div>
+      <div style="display:flex; gap:10px; width:100%; margin-top:6px;">
+        <button class="btn btn-outline btn-sm" id="btn-copy-tg" style="flex:1;">Copy Telegram ID</button>
+        <button class="btn btn-primary btn-sm" id="close-dev" style="flex:1;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION HISTORY SHEET -->
+  <div class="modal-backdrop" id="modal-q-history">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>📊 Question History</h3>
+        <button class="icon-btn plain" id="close-q-history">✕</button>
+      </div>
+      <p class="muted" id="qh-subtitle">Is question par aapka ab tak ka record:</p>
+      <div class="breakdown-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="bd-tile" style="background:var(--green-soft); border-color:#A7F3D0; text-align:center;">
+          <span class="bd-val" id="qh-correct" style="color:#047857;">0</span>
+          <span class="bd-lbl" style="color:#047857;">Sahi</span>
+        </div>
+        <div class="bd-tile" style="background:var(--red-soft); border-color:#FECACA; text-align:center;">
+          <span class="bd-val" id="qh-wrong" style="color:#B91C1C;">0</span>
+          <span class="bd-lbl" style="color:#B91C1C;">Galat</span>
+        </div>
+        <div class="bd-tile" style="text-align:center;">
+          <span class="bd-val" id="qh-skipped" style="color:var(--text-muted);">0</span>
+          <span class="bd-lbl">Skip Kiya</span>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-full btn-sm" id="btn-toggle-flag-review" style="border-color:var(--purple); color:var(--purple);">🔖 Mark for Review in Palette</button>
+    </div>
+  </div>
+
+  <!-- PALETTE SHEET -->
+  <div class="modal-backdrop" id="modal-palette">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Question Palette</h3>
+        <button class="icon-btn plain" id="close-palette">✕</button>
+      </div>
+      <div style="display:flex; gap:14px; font-size:12.5px; font-weight:700; color:var(--text-muted);">
+        <span>🟢 Answered</span>
+        <span>🟣 Marked</span>
+        <span>⚪ Unanswered</span>
+      </div>
+      <div class="palette-grid" id="palette-grid"></div>
+    </div>
+  </div>
+
+  <!-- SUBMIT CONFIRM SHEET -->
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="sheet">
+      <h2 id="confirm-title">Submit Test?</h2>
+      <p class="muted" id="confirm-desc"></p>
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-outline" id="confirm-cancel" style="flex:1;">Cancel</button>
+        <button class="btn btn-primary" id="confirm-ok" style="flex:1;">Submit Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM TEST SHEET -->
+  <div class="modal-backdrop" id="modal-custom">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>Create Custom Test</h2>
+        <button class="icon-btn plain" id="close-custom">✕</button>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom:6px; font-weight:700;">1. Select Subject(s)</div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;" id="custom-subj-picks"></div>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom:6px; font-weight:700;">2. Select Topic</div>
+        <select id="custom-topic-select" class="select-field"></select>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom:6px; font-weight:700;">3. Select Subtopic</div>
+        <select id="custom-subtopic-select" class="select-field"></select>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom:6px; font-weight:700;">Questions: <strong id="custom-q-val">6</strong> <span id="custom-match-info"></span></div>
+        <input type="range" id="custom-q-range" min="1" max="17" value="6" style="width:100%; accent-color:var(--primary);">
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-start-custom">Start Custom Test →</button>
+    </div>
+  </div>
+
+  <!-- ASK AI TUTOR SHEET -->
+  <div class="modal-backdrop" id="modal-ai">
+    <div class="sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 id="ai-modal-title">✨ AI Tutor</h2>
+        <button class="icon-btn plain" id="close-ai">✕</button>
+      </div>
+      <div class="card" style="background:var(--primary-soft); border-color:#D7DCFF;">
+        <div id="ai-main-heading" style="font-size:12.5px; font-weight:800; color:var(--primary); margin-bottom:6px;"></div>
+        <div id="ai-main-body" style="font-size:14.5px; font-weight:600; color:var(--text); line-height:1.55;"></div>
+      </div>
+      <div class="card" style="background:var(--teal-soft); border-color:#A7F3D0;">
+        <div id="ai-rev-heading" style="font-size:12.5px; font-weight:800; color:#0F766E; margin-bottom:6px;"></div>
+        <p id="ai-rev-body" style="font-size:14px; font-weight:600; color:var(--text); line-height:1.5;"></p>
+      </div>
+      <div class="card" style="background:var(--amber-soft); border-color:#FDE2AA;">
+        <div id="ai-trick-heading" style="font-size:12.5px; font-weight:800; color:#B45309; margin-bottom:6px;">💡 EXAM SHORTCUT TRICK</div>
+        <p id="ai-trick-text" style="font-size:14.5px; font-weight:600; color:var(--text); line-height:1.5;"></p>
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-ai-gotit">Got It</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const APP_VERSION = '1.0.2';
+  const BUILTIN_DATA = {"appVersion": "1.0.2", "appTitle": "ExamPro — Test Series App", "developer": {"name": "MOHIT GURJAR", "telegram": "@mohitgurjarv"}, "exams": [{"id": "cet", "name": "Rajasthan CET", "icon": "🏰"}, {"id": "ssc", "name": "SSC CGL", "icon": "🏛️"}, {"id": "ras", "name": "RAS Pre", "icon": "📜"}, {"id": "rrb", "name": "Railway", "icon": "🚆"}, {"id": "bank", "name": "Banking", "icon": "🏦"}, {"id": "police", "name": "Police", "icon": "🛡️"}], "heroTests": [{"id": "mock5", "title": "Live Mock Test #05", "uploadDate": "18 Dec 2026", "qs": 17, "mins": 20, "badge": "LATEST"}, {"id": "mock4", "title": "Full Mock Test #04", "uploadDate": "15 Dec 2026", "qs": 12, "mins": 15, "badge": "PREVIOUS"}, {"id": "mock3", "title": "Full Mock Test #03", "uploadDate": "11 Dec 2026", "qs": 10, "mins": 15, "badge": "PREVIOUS"}], "tests": [{"id": "mock5", "type": "full", "title": "Full Mock Test #05", "uploadDate": "18 Dec 2026", "qs": 17, "mins": 20}, {"id": "mock4", "type": "full", "title": "Full Mock Test #04", "uploadDate": "15 Dec 2026", "qs": 12, "mins": 15}, {"id": "mock3", "type": "full", "title": "Full Mock Test #03", "uploadDate": "11 Dec 2026", "qs": 10, "mins": 15}, {"id": "pyq_cet_2025", "type": "full", "title": "Rajasthan CET Graduation PYQ", "uploadDate": "08 Dec 2026", "qs": 10, "mins": 15}, {"id": "sw_rgk_rivers", "type": "subject", "subject": "Rajasthan GK", "topic": "Rivers & Drainage", "title": "Aravalli & Drainage System", "qs": 1, "mins": 3, "questionIds": [1]}, {"id": "sw_rgk_parks", "type": "subject", "subject": "Rajasthan GK", "topic": "Wildlife & Parks", "title": "National Parks & Sanctuaries", "qs": 1, "mins": 3, "questionIds": [3]}, {"id": "sw_rgk_forts", "type": "subject", "subject": "Rajasthan GK", "topic": "Art & Culture", "title": "Forts & Heritage of Rajasthan", "qs": 1, "mins": 3, "questionIds": [11]}, {"id": "sw_pol_bodies", "type": "subject", "subject": "Indian Polity", "topic": "Constitutional Bodies", "title": "Finance & Constitutional Articles", "qs": 1, "mins": 3, "questionIds": [2]}, {"id": "sw_pol_const", "type": "subject", "subject": "Indian Polity", "topic": "Making of Constitution", "title": "Constituent Assembly & Committees", "qs": 1, "mins": 3, "questionIds": [4]}, {"id": "sw_geo_rivers", "type": "subject", "subject": "Indian Geography", "topic": "Himalayan Rivers", "title": "Ganga Basin & Prayags", "qs": 1, "mins": 3, "questionIds": [12]}, {"id": "sw_his_1857", "type": "subject", "subject": "History", "topic": "Modern History", "title": "1857 Revolt in Rajasthan", "qs": 1, "mins": 3, "questionIds": [13]}, {"id": "sw_reas_series", "type": "subject", "subject": "Reasoning", "topic": "Number Series", "title": "Number Series & Patterns", "qs": 1, "mins": 3, "questionIds": [5]}, {"id": "sw_reas_coding", "type": "subject", "subject": "Reasoning", "topic": "Coding-Decoding", "title": "Alphabet & Number Coding", "qs": 1, "mins": 3, "questionIds": [6]}, {"id": "sw_reas_blood", "type": "subject", "subject": "Reasoning", "topic": "Blood Relations", "title": "Family Tree & Pointing Qs", "qs": 1, "mins": 3, "questionIds": [7]}, {"id": "sw_math_pl", "type": "subject", "subject": "Maths", "topic": "Profit & Loss", "title": "Profit, Loss & Discount", "qs": 1, "mins": 3, "questionIds": [8]}, {"id": "sw_math_tsd", "type": "subject", "subject": "Maths", "topic": "Time, Speed & Distance", "title": "Trains & Relative Speed", "qs": 1, "mins": 3, "questionIds": [9]}, {"id": "sw_math_si", "type": "subject", "subject": "Maths", "topic": "Simple Interest", "title": "Simple & Compound Interest", "qs": 1, "mins": 3, "questionIds": [10]}, {"id": "sw_hin_sandhi", "type": "subject", "subject": "Hindi", "topic": "संधि (Sandhi)", "title": "स्वर संधि के नियम", "qs": 1, "mins": 3, "questionIds": [14]}, {"id": "sw_eng_vocab", "type": "subject", "subject": "English", "topic": "Vocabulary", "title": "Synonyms & Antonyms", "qs": 1, "mins": 3, "questionIds": [15]}, {"id": "sw_sci_bio", "type": "subject", "subject": "General Science", "topic": "Biology", "title": "Vitamins & Deficiency Diseases", "qs": 1, "mins": 3, "questionIds": [16]}, {"id": "sw_comp_mem", "type": "subject", "subject": "Computer", "topic": "Hardware & Memory", "title": "Primary & Secondary Memory", "qs": 1, "mins": 3, "questionIds": [17]}], "questions": [{"id": 1, "subject": "Rajasthan GK", "topic": "Rivers & Drainage", "subtopic": "Aravalli Rivers", "topperTime": 18, "rightPct": 72, "en": "Which of the following rivers originates from the Aravalli Range in Rajasthan?", "hi": "निम्नलिखित में से कौन-सी नदी राजस्थान में अरावली पर्वतमाला से निकलती है?", "optsEn": ["Chambal", "Luni", "Mahi", "Ghaggar"], "optsHi": ["चंबल", "लूनी", "माही", "घग्गर"], "ans": 1, "expEn": "The Luni River originates from Nag Pahar (Pushkar valley) of the Aravalli Range near Ajmer. Initially called Sagarmati, it flows southwest through western Rajasthan and drains into the Rann of Kutch in Gujarat. Its water remains sweet up to Balotra and turns saline thereafter.", "expHi": "लूनी नदी राजस्थान के अजमेर जिले में अरावली पर्वतमाला के नाग पहाड़ (पुष्कर घाटी) से निकलती है। उद्गम पर इसे 'सागरमती' कहा जाता है। यह पश्चिमी राजस्थान से बहती हुई गुजरात के कच्छ के रण में विलुप्त हो जाती है। बालोतरा तक इसका पानी मीठा और उसके बाद खारा हो जाता है।", "trickEn": "Aravalli (Nag Pahar, Ajmer) = Luni. Remember: 'Luni = Lavana (salty after Balotra)'.", "trickHi": "अरावली (नाग पहाड़, अजमेर) = लूनी। ट्रिक: 'बालोतरा के बाद लूनी लवण (खारी) हो जाती है'।", "optsWhyEn": ["Chambal originates from Janapav Hills (Vindhya Range) in Madhya Pradesh, not Aravalli.", "Correct! Luni originates from Nag Pahar in the Aravalli Range near Ajmer.", "Mahi originates from Mehad Lake (Vindhya Range) in Dhar district of Madhya Pradesh.", "Ghaggar originates from the Shivalik Hills (Kalka) in Himachal Pradesh."], "optsWhyHi": ["चंबल नदी मध्य प्रदेश की विंध्याचल पर्वतमाला की जानापाव पहाड़ियों से निकलती है, अरावली से नहीं।", "सही उत्तर! लूनी नदी अजमेर के पास अरावली के नाग पहाड़ से निकलती है।", "माही नदी मध्य प्रदेश के धार जिले की मेहद झील (विंध्याचल) से निकलती है।", "घग्गर नदी हिमाचल प्रदेश की शिवालिक पहाड़ियों (कालका) से निकलती है।"], "revTipEn": "Revise the 3 drainage systems of Rajasthan (Arabian Sea, Bay of Bengal, Inland) and tributaries of Luni (Jawai, Sukri, Bandi).", "revTipHi": "आगे रिवीजन के लिए राजस्थान के तीनों अपवाह तंत्र (अरब सागर, बंगाल की खाड़ी, आंतरिक प्रवाह) और लूनी की सहायक नदियाँ (जवाई, सूकड़ी, बांडी, जोगड़ी) जरूर दोहराएं।"}, {"id": 2, "subject": "Indian Polity", "topic": "Constitutional Bodies", "subtopic": "Finance Commission", "topperTime": 19, "rightPct": 64, "en": "Which Article of the Indian Constitution deals with the Finance Commission?", "hi": "भारतीय संविधान का कौन-सा अनुच्छेद वित्त आयोग से संबंधित है?", "optsEn": ["Article 263", "Article 280", "Article 312", "Article 324"], "optsHi": ["अनुच्छेद 263", "अनुच्छेद 280", "अनुच्छेद 312", "अनुच्छेद 324"], "ans": 1, "expEn": "Article 280 provides for a quasi-judicial Finance Commission constituted by the President of India every 5 years (or earlier). It consists of a Chairman and 4 other members, and recommends the distribution of net tax proceeds between the Union and the States.", "expHi": "भारतीय संविधान के अनुच्छेद 280 के तहत राष्ट्रपति द्वारा प्रत्येक 5 वर्ष में वित्त आयोग का गठन किया जाता है। यह एक अर्ध-न्यायिक संवैधानिक निकाय है जिसमें 1 अध्यक्ष और 4 अन्य सदस्य होते हैं। इसका मुख्य कार्य केंद्र और राज्यों के बीच करों (Tax) के बंटवारे की सिफारिश करना है।", "trickEn": "Finance = 280 (28 States + 0 Debt balance recommended by President).", "trickHi": "वित्त आयोग = 280 (ट्रिक: 28 राज्यों का 0 घाटा = 280)।", "optsWhyEn": ["Article 263 deals with the Inter-State Council for Centre-State coordination, not the Finance Commission.", "Correct! Article 280 establishes the Finance Commission every 5 years.", "Article 312 deals with All India Services (IAS, IPS, IFoS), not finance.", "Article 324 deals with the Election Commission of India."], "optsWhyHi": ["अनुच्छेद 263 'अंतर-राज्यीय परिषद' (Inter-State Council) से संबंधित है, वित्त आयोग से नहीं।", "सही उत्तर! अनुच्छेद 280 वित्त आयोग के गठन से संबंधित है।", "अनुच्छेद 312 'अखिल भारतीय सेवाओं' (IAS, IPS, IFoS) से संबंधित है।", "अनुच्छेद 324 'भारत के निर्वाचन आयोग' (Election Commission) से संबंधित है।"], "revTipEn": "Revise 16th Finance Commission Chairman (Dr. Arvind Panagariya) and key Constitutional Body articles (148 CAG, 280 FC, 315 UPSC, 324 ECI).", "revTipHi": "आगे 16वें वित्त आयोग के अध्यक्ष (डॉ. अरविंद पनगढ़िया) और प्रमुख संवैधानिक निकायों के अनुच्छेद (148 CAG, 280 वित्त आयोग, 315 UPSC, 324 निर्वाचन आयोग) रिवाइज करें।"}, {"id": 3, "subject": "Rajasthan GK", "topic": "Wildlife & Parks", "subtopic": "National Parks", "topperTime": 15, "rightPct": 78, "en": "Keoladeo National Park is located in which district of Rajasthan?", "hi": "केवलादेव राष्ट्रीय उद्यान राजस्थान के किस जिले में स्थित है?", "optsEn": ["Alwar", "Bharatpur", "Sawai Madhopur", "Kota"], "optsHi": ["अलवर", "भरतपुर", "सवाई माधोपुर", "कोटा"], "ans": 1, "expEn": "Keoladeo Ghana National Park is located in Bharatpur district of Rajasthan. Declared a National Park in 1981 and a UNESCO World Heritage Site in 1985, it is famous as a Ramsar wetland and winter home for migratory birds like Siberian cranes.", "expHi": "केवलादेव घना राष्ट्रीय उद्यान राजस्थान के भरतपुर जिले में स्थित है। इसे 1981 में राष्ट्रीय उद्यान और 1985 में UNESCO विश्व धरोहर स्थल घोषित किया गया। यह रामसर साइट भी है और प्रवासी पक्षियों (विशेषकर साइबेरियन सारस) के लिए विश्व प्रसिद्ध है।", "trickEn": "Keoladeo = Bharatpur (Bird Paradise, Ramsar 1981, UNESCO 1985).", "trickHi": "केवलादेव (घना पक्षी विहार) = भरतपुर (1981 रामसर + नेशनल पार्क, 1985 UNESCO)।", "optsWhyEn": ["Alwar is famous for Sariska Tiger Reserve, not Keoladeo National Park.", "Correct! Keoladeo Ghana National Park is in Bharatpur.", "Sawai Madhopur is home to Ranthambore National Park.", "Kota/Jhalawar region has Mukundra Hills National Park."], "optsWhyHi": ["अलवर में 'सरिस्का टाइगर रिजर्व' स्थित है, केवलादेव नहीं।", "सही उत्तर! केवलादेव राष्ट्रीय उद्यान भरतपुर जिले में है।", "सवाई माधोपुर में 'रणथंभौर राष्ट्रीय उद्यान' स्थित है।", "कोटा-झालावाड़ क्षेत्र में 'मुकुंदरा हिल्स राष्ट्रीय उद्यान' है।"], "revTipEn": "Revise all 3 National Parks of Rajasthan (Ranthambore, Keoladeo, Mukundra Hills) and Rajasthan's Ramsar Sites (Keoladeo, Sambhar).", "revTipHi": "राजस्थान के सभी राष्ट्रीय उद्यान (रणथंभौर, केवलादेव, मुकुंदरा हिल्स) और रामसर साइट्स (केवलादेव, सांभर झील) की स्थापना वर्ष सहित रिवाइज करें।"}, {"id": 4, "subject": "Indian Polity", "topic": "Making of Constitution", "subtopic": "Drafting Committee", "topperTime": 22, "rightPct": 58, "en": "Who was the chairman of the Drafting Committee of the Indian Constitution?", "hi": "भारतीय संविधान की प्रारूप समिति के अध्यक्ष कौन थे?", "optsEn": ["Dr. Rajendra Prasad", "Dr. B. R. Ambedkar", "Jawaharlal Nehru", "Sardar Patel"], "optsHi": ["डॉ. राजेंद्र प्रसाद", "डॉ. बी. आर. अंबेडकर", "जवाहरलाल नेहरू", "सरदार पटेल"], "ans": 1, "expEn": "The 7-member Drafting Committee was constituted on 29 August 1947 under the chairmanship of Dr. B. R. Ambedkar to prepare the draft of the Indian Constitution.", "expHi": "भारतीय संविधान का प्रारूप तैयार करने के लिए 29 अगस्त 1947 को 7 सदस्यीय 'प्रारूप समिति' (Drafting Committee) का गठन किया गया था, जिसके अध्यक्ष डॉ. भीमराव अंबेडकर थे।", "trickEn": "Drafting = Dr. Ambedkar (29 Aug 1947, 7 members).", "trickHi": "प्रारूप समिति = डॉ. अंबेडकर (29 अगस्त 1947, कुल 7 सदस्य)।", "optsWhyEn": ["Dr. Rajendra Prasad was the permanent President of the Constituent Assembly and Steering Committee.", "Correct! Dr. B. R. Ambedkar chaired the Drafting Committee.", "Jawaharlal Nehru chaired the Union Powers and Union Constitution Committees.", "Sardar Patel chaired the Provincial Constitution and Fundamental Rights Advisory Committee."], "optsWhyHi": ["डॉ. राजेंद्र प्रसाद संविधान सभा के स्थायी अध्यक्ष और संचालन समिति के अध्यक्ष थे।", "सही उत्तर! डॉ. बी. आर. अंबेडकर प्रारूप समिति के अध्यक्ष थे।", "जवाहरलाल नेहरू संघ शक्ति समिति और संघ संविधान समिति के अध्यक्ष थे।", "सरदार पटेल प्रांतीय संविधान समिति के अध्यक्ष थे।"], "revTipEn": "Revise all 7 members of the Drafting Committee and key dates (9 Dec 1946 first meeting, 26 Nov 1949 adopted, 26 Jan 1950 enforced).", "revTipHi": "प्रारूप समिति के सभी 7 सदस्यों के नाम और संविधान सभा की प्रमुख तिथियाँ (9 दिसं 1946, 26 नव 1949, 26 जन 1950) रिवाइज करें।"}, {"id": 5, "subject": "Reasoning", "topic": "Number Series", "subtopic": "Multiplication Pattern", "topperTime": 24, "rightPct": 69, "en": "Find the next number in the series: 3, 7, 15, 31, 63, ?", "hi": "श्रृंखला में अगली संख्या ज्ञात कीजिए: 3, 7, 15, 31, 63, ?", "optsEn": ["125", "126", "127", "128"], "optsHi": ["125", "126", "127", "128"], "ans": 2, "expEn": "Each number is formed by multiplying the previous term by 2 and adding 1: 3×2+1=7, 7×2+1=15, 15×2+1=31, 31×2+1=63, so 63×2+1 = 127. Equivalently, the pattern is 2^n - 1.", "expHi": "इस श्रृंखला में प्रत्येक अगली संख्या पिछली संख्या का दोगुना करके 1 जोड़ने से बन रही है: 3×2+1=7, 7×2+1=15, 15×2+1=31, 31×2+1=63। इसी प्रकार 63×2+1 = 127 होगा। दूसरा तरीका: सभी संख्याएँ 2^n - 1 के रूप में हैं (128 - 1 = 127)।", "trickEn": "2^n - 1 series: 3, 7, 15, 31, 63 → next is 128 - 1 = 127.", "trickHi": "सीधा ट्रिक: 2^n - 1 पैटर्न → 64-1=63 के बाद 128-1 = 127।", "optsWhyEn": ["125 is 63×2 - 1, which breaks the (+1) rule.", "126 is just 63×2 without adding 1.", "Correct! 63×2 + 1 = 127.", "128 is 2^7 without subtracting 1."], "optsWhyHi": ["125 तब आता जब (×2 - 1) होता, जबकि यहाँ (×2 + 1) चल रहा है।", "126 केवल 63×2 है, इसमें +1 जोड़ना भूल गए।", "सही उत्तर! 63×2 + 1 = 127।", "128 केवल 2^7 है, इसमें से 1 घटाना जरूरी है।"], "revTipEn": "Practice difference-of-differences and powers of 2/3 series (2^n ± 1, n^2 ± 1, n^3 ± 1).", "revTipHi": "आगे 2^n ± 1, n^2 ± 1 और n^3 ± 1 पर आधारित नंबर सीरीज के 10 सवाल प्रैक्टिस करें।"}, {"id": 6, "subject": "Reasoning", "topic": "Coding-Decoding", "subtopic": "Letter Position Sum", "topperTime": 28, "rightPct": 61, "en": "If CAT is coded as 24, and DOG is coded as 26, then BAT is coded as?", "hi": "यदि CAT को 24 और DOG को 26 लिखा जाता है, तो BAT को क्या लिखा जाएगा?", "optsEn": ["21", "23", "25", "22"], "optsHi": ["21", "23", "25", "22"], "ans": 1, "expEn": "Each word is coded as the sum of alphabetical positions (A=1 to Z=26): CAT = 3+1+20 = 24, DOG = 4+15+7 = 26. Therefore, BAT = 2+1+20 = 23.", "expHi": "यहाँ प्रत्येक शब्द का कोड उसके अक्षरों के अंग्रेजी वर्णमाला क्रम (A=1 से Z=26) के योग के बराबर है: CAT = 3+1+20 = 24, DOG = 4+15+7 = 26। इसी प्रकार BAT = 2+1+20 = 23 होगा।", "trickEn": "Compare CAT (24) vs BAT: B is 1 less than C, so 24 - 1 = 23 in 1 second!", "trickHi": "शॉर्ट ट्रिक: CAT = 24 है और B, C से 1 कम है, तो BAT = 24 - 1 = 23 (सिर्फ 1 सेकंड में)!", "optsWhyEn": ["21 would require subtracting 3 from CAT (24), but B is only 1 less than C.", "Correct! B(2)+A(1)+T(20) = 23.", "25 adds 1 instead of subtracting 1 from CAT.", "22 subtracts 2 instead of 1."], "optsWhyHi": ["21 गलत है क्योंकि B, C से केवल 1 स्थान पीछे है, 3 नहीं।", "सही उत्तर! B(2)+A(1)+T(20) = 23।", "25 तब होता जब अक्षर C के बाद D होता (DAT=25), न कि B।", "22 में 1 की जगह 2 घटा दिया गया है।"], "revTipEn": "Memorize EJOTY (5, 10, 15, 20, 25) and opposite letter pairs (AZ, BY, CX, DW) for fast coding-decoding.", "revTipHi": "तेज़ सॉल्विंग के लिए EJOTY (5,10,15,20,25) और विपरीत अक्षर जोड़े (AZ, BY, CX, DW) याद रखें।"}, {"id": 7, "subject": "Reasoning", "topic": "Blood Relations", "subtopic": "Pointing to Photo", "topperTime": 30, "rightPct": 54, "en": "Pointing to a photo, Raj says, \"He is the son of my grandfather's only son.\" How is the boy related to Raj?", "hi": "एक तस्वीर की ओर इशारा करते हुए राज ने कहा, \"वह मेरे दादा के इकलौते बेटे का बेटा है।\" वह लड़का राज से कैसे संबंधित है?", "optsEn": ["Cousin", "Brother", "Uncle", "Nephew"], "optsHi": ["चचेरा भाई", "भाई", "चाचा", "भतीजा"], "ans": 1, "expEn": "'My grandfather's only son' refers to Raj's father (since he is the only son, Raj has no paternal uncle). The son of Raj's father (pointing to another boy) is Raj's own brother.", "expHi": "'मेरे दादा का इकलौता बेटा' = राज के पिता (इकलौता बेटा होने के कारण कोई चाचा/ताऊ नहीं हैं)। अब पिता का बेटा (जो तस्वीर में दूसरा लड़का है) राज का सगा भाई होगा।", "trickEn": "Break from 'my': Grandfather's only son = Father → Father's son = Brother.", "trickHi": "ट्रिक: हमेशा 'मेरे' से तोड़ें → दादा का इकलौता बेटा = पिता → पिता का बेटा = सगा भाई।", "optsWhyEn": ["Cousin is impossible because 'only son' rules out any paternal uncle.", "Correct! Father's other son is Raj's brother.", "Uncle belongs to the father's generation, whereas the boy is in Raj's generation.", "Nephew would be the son of Raj's sibling, one generation below."], "optsWhyHi": ["चचेरा भाई नहीं हो सकता क्योंकि 'इकलौते बेटे' से स्पष्ट है कि कोई चाचा नहीं हैं।", "सही उत्तर! पिता का दूसरा बेटा राज का सगा भाई होगा।", "चाचा ऊपर की पीढ़ी में होते हैं, जबकि लड़का राज की ही पीढ़ी का है।", "भतीजा भाई का बेटा होता है (एक पीढ़ी नीचे)।"], "revTipEn": "Watch closely for keywords like 'only son' vs 'only child' in Blood Relation questions.", "revTipHi": "रक्त संबंध के प्रश्नों में 'इकलौता बेटा' और 'इकलौती संतान' जैसे शब्दों पर खास ध्यान देकर प्रैक्टिस करें।"}, {"id": 8, "subject": "Maths", "topic": "Profit & Loss", "subtopic": "Selling Price", "topperTime": 32, "rightPct": 51, "en": "A shopkeeper buys an article for ₹800 and sells it at a 25% profit. What is the selling price?", "hi": "एक दुकानदार एक वस्तु ₹800 में खरीदता है और 25% लाभ पर बेचता है। विक्रय मूल्य क्या है?", "optsEn": ["₹950", "₹1000", "₹1050", "₹960"], "optsHi": ["₹950", "₹1000", "₹1050", "₹960"], "ans": 1, "expEn": "Cost Price (CP) = ₹800, Profit = 25% of 800 = (25/100)×800 = ₹200. Selling Price (SP) = CP + Profit = 800 + 200 = ₹1000.", "expHi": "क्रय मूल्य (CP) = ₹800 और लाभ = 25%। लाभ राशि = 800 का 25% = (1/4) × 800 = ₹200। अतः विक्रय मूल्य (SP) = 800 + 200 = ₹1000।", "trickEn": "25% = 1/4 → Profit multiplier = 5/4 → 800 × (5/4) = ₹1000.", "trickHi": "ट्रिक: 25% = 1/4 → लाभ पर सीधा 5/4 से गुणा करें: 800 × 5/4 = ₹1000।", "optsWhyEn": ["₹950 corresponds to ₹150 profit (18.75%), not 25%.", "Correct! 800 + 200 = ₹1000.", "₹1050 adds ₹250 profit, which would be 31.25%.", "₹960 is 20% profit (800 + 160), not 25%."], "optsWhyHi": ["₹950 में केवल ₹150 (18.75%) लाभ जुड़ रहा है, 25% नहीं।", "सही उत्तर! 800 का 25% = ₹200 जोड़ने पर ₹1000 आता है।", "₹1050 तब आता जब लाभ ₹250 होता (जो 25% नहीं बल्कि 31.25% है)।", "₹960 केवल 20% लाभ (₹160) पर बनता है, 25% पर नहीं।"], "revTipEn": "Memorize percentage-to-fraction conversions (20%=1/5, 25%=1/4, 16.66%=1/6, 12.5%=1/8) for instant mental math.", "revTipHi": "प्रतिशत से भिन्न (20%=1/5, 25%=1/4, 12.5%=1/8, 16.66%=1/6) याद करें ताकि लाभ-हानि के सवाल बिना पेन के हल हों।"}, {"id": 9, "subject": "Maths", "topic": "Time, Speed & Distance", "subtopic": "Trains", "topperTime": 35, "rightPct": 48, "en": "A train 150 m long passes a pole in 15 seconds. What is its speed in km/hr?", "hi": "150 मीटर लंबी एक ट्रेन एक खंभे को 15 सेकंड में पार करती है। इसकी गति किमी/घंटा में क्या है?", "optsEn": ["30 km/hr", "36 km/hr", "45 km/hr", "54 km/hr"], "optsHi": ["30 किमी/घंटा", "36 किमी/घंटा", "45 किमी/घंटा", "54 किमी/घंटा"], "ans": 1, "expEn": "When a train crosses a pole, distance covered equals its own length (150 m). Speed = 150 / 15 = 10 m/s. To convert m/s to km/hr, multiply by 18/5: 10 × (18/5) = 36 km/hr.", "expHi": "जब कोई ट्रेन किसी खंभे को पार करती है, तो तय दूरी उसकी खुद की लंबाई (150 मी) होती है। गति = 150 / 15 = 10 m/s। m/s को km/hr में बदलने के लिए 18/5 से गुणा करें: 10 × (18/5) = 36 किमी/घंटा।", "trickEn": "5 m/s = 18 km/hr → 10 m/s = direct 36 km/hr!", "trickHi": "ट्रिक: 5 m/s = 18 km/hr का पहाड़ा याद रखो → 10 m/s = सीधा 36 km/hr!", "optsWhyEn": ["30 km/hr equals 8.33 m/s, not 10 m/s.", "Correct! 10 m/s × 18/5 = 36 km/hr.", "45 km/hr equals 12.5 m/s.", "54 km/hr equals 15 m/s (that happens if time were 10 sec)."], "optsWhyHi": ["30 किमी/घंटा = 8.33 m/s होता है, जबकि यहाँ गति 10 m/s है।", "सही उत्तर! 10 × 18/5 = 36 किमी/घंटा।", "45 किमी/घंटा के लिए गति 12.5 m/s होनी चाहिए थी।", "54 किमी/घंटा = 15 m/s होता है (यदि समय 10 सेकंड होता)।"], "revTipEn": "Remember the 5-table vs 18-table shortcut (5→18, 10→36, 15→54, 20→72, 25→90) for train problems.", "revTipHi": "ट्रेन वाले सवालों के लिए 5 और 18 का पहाड़ा (5→18, 10→36, 15→54, 20→72) रट लें।"}, {"id": 10, "subject": "Maths", "topic": "Simple Interest", "subtopic": "Basic SI", "topperTime": 26, "rightPct": 62, "en": "What is the Simple Interest on ₹5,000 at 8% per annum for 3 years?", "hi": "₹5,000 पर 8% वार्षिक दर से 3 वर्षों का साधारण ब्याज क्या होगा?", "optsEn": ["₹1,000", "₹1,200", "₹1,400", "₹1,500"], "optsHi": ["₹1,000", "₹1,200", "₹1,400", "₹1,500"], "ans": 1, "expEn": "SI = (P × R × T) / 100 = (5000 × 8 × 3) / 100 = 50 × 24 = ₹1,200.", "expHi": "साधारण ब्याज (SI) = (मूलधन × दर × समय) / 100 = (5000 × 8 × 3) / 100 = 50 × 24 = ₹1,200।", "trickEn": "Total SI% = R × T = 8 × 3 = 24% → 24 × 50 = ₹1,200.", "trickHi": "ट्रिक: कुल ब्याज % = दर × समय = 8×3 = 24% → 5000 के दो जीरो हटाओ: 50 × 24 = ₹1,200।", "optsWhyEn": ["₹1,000 is 20% of ₹5,000 (which would be 2.5 years, not 3).", "Correct! 24% of ₹5,000 = ₹1,200.", "₹1,400 is 28% of ₹5,000.", "₹1,500 is 30% of ₹5,000 (which would be at 10% rate)."], "optsWhyHi": ["₹1,000 केवल 20% ब्याज है, जबकि यहाँ 8%×3 = 24% ब्याज बनेगा।", "सही उत्तर! 5000 का 24% = ₹1,200।", "₹1,400 = 28% होता है, जो यहाँ लागू नहीं होता।", "₹1,500 = 30% होता है (यदि दर 10% होती)।"], "revTipEn": "Practice SI vs CI difference formulas for 2 years: Diff = P(R/100)^2.", "revTipHi": "आगे 2 वर्ष के चक्रवृद्धि और साधारण ब्याज के अंतर का सूत्र [Diff = P(R/100)²] जरूर रिवाइज करें।"}, {"id": 11, "subject": "Rajasthan GK", "topic": "Art & Culture", "subtopic": "Forts & Heritage", "topperTime": 17, "rightPct": 74, "en": "Which fort of Rajasthan is known as 'Sonar Quila' (Golden Fort)?", "hi": "राजस्थान के किस दुर्ग को 'सोनार किला' (स्वर्ण दुर्ग) कहा जाता है?", "optsEn": ["Mehrangarh", "Jaisalmer Fort", "Chittorgarh", "Kumbhalgarh"], "optsHi": ["मेहरानगढ़", "जैसलमेर दुर्ग", "चित्तौड़गढ़", "कुंभलगढ़"], "ans": 1, "expEn": "Jaisalmer Fort, built in 1155 AD by Rawal Jaisal on Trikuta Hill using yellow sandstone, glows golden in sunlight and is famously called 'Sonar Quila'. It is a UNESCO World Heritage Hill Fort.", "expHi": "जैसलमेर दुर्ग का निर्माण 1155 ई. में रावल जैसल ने त्रिकूट पहाड़ी पर पीले बलुआ पत्थरों से करवाया था। सूर्य की किरणों में सोने जैसा चमकने के कारण इसे 'सोनार किला' कहते हैं। यह बिना चूने के पत्थरों को जोड़कर बना है और UNESCO विश्व धरोहर है।", "trickEn": "Yellow sandstone on Trikuta Hill = Jaisalmer (Sonar Quila).", "trickHi": "ट्रिक: पीला पत्थर + त्रिकूट पहाड़ी + ढाई साके = जैसलमेर (सोनार किला)।", "optsWhyEn": ["Mehrangarh (Jodhpur) is called Mayurdhwajgarh / Chintamani, not Sonar Quila.", "Correct! Jaisalmer Fort is known as Sonar Quila.", "Chittorgarh is called 'Gadhon ka Sirmour' (Crown of Forts).", "Kumbhalgarh is famous for the 36 km Great Wall of India."], "optsWhyHi": ["मेहरानगढ़ (जोधपुर) को 'मयूरध्वजगढ़' या 'गढ़ चिंतामणि' कहा जाता है।", "सही उत्तर! जैसलमेर दुर्ग को 'सोनार किला' कहा जाता है।", "चित्तौड़गढ़ को 'गढ़ों का सिरमौर' और 'राजस्थान का गौरव' कहते हैं।", "कुंभलगढ़ अपनी 36 किमी लंबी दीवार (भारत की महान दीवार) के लिए प्रसिद्ध है।"], "revTipEn": "Revise all 6 UNESCO Hill Forts of Rajasthan using the trick 'Chiku Gajar Aam' (Chittor, Kumbhalgarh, Gagron, Jaisalmer, Ranthambore, Amer).", "revTipHi": "राजस्थान के 6 UNESCO दुर्गों की ट्रिक 'चीकू गाजर आम' (चित्तौड़, कुंभलगढ़, गागरोन, जैसलमेर, रणथंभौर, आमेर) रिवाइज करें।"}, {"id": 12, "subject": "Indian Geography", "topic": "Himalayan Rivers", "subtopic": "Ganga Basin", "topperTime": 20, "rightPct": 66, "en": "At which place do the Alaknanda and Bhagirathi rivers meet to form the Ganga?", "hi": "अलकनंदा और भागीरथी नदियाँ किस स्थान पर मिलकर 'गंगा' कहलाती हैं?", "optsEn": ["Rudraprayag", "Devprayag", "Karnaprayag", "Vishnuprayag"], "optsHi": ["रुद्रप्रयाग", "देवप्रयाग", "कर्णप्रयाग", "विष्णुप्रयाग"], "ans": 1, "expEn": "At Devprayag in Uttarakhand, the Alaknanda and Bhagirathi rivers merge, and from this confluence onward the river is officially called the Ganga.", "expHi": "उत्तराखंड के देवप्रयाग में अलकनंदा और भागीरथी नदियों का संगम होता है, और यहीं से इस संयुक्त धारा को 'गंगा' नाम से जाना जाता है।", "trickEn": "Devprayag = 'BAD' (Bhagirathi + Alaknanda = Devprayag).", "trickHi": "ट्रिक: 'BAD' = भागीरथी (B) + अलकनंदा (A) = देवप्रयाग (D)।", "optsWhyEn": ["Rudraprayag is the confluence of Alaknanda and Mandakini.", "Correct! Devprayag is where Alaknanda meets Bhagirathi.", "Karnaprayag is the confluence of Alaknanda and Pindar.", "Vishnuprayag is the confluence of Alaknanda and Dhauliganga."], "optsWhyHi": ["रुद्रप्रयाग में अलकनंदा और मंदाकिनी मिलती हैं।", "सही उत्तर! देवप्रयाग में अलकनंदा और भागीरथी मिलकर गंगा बनती हैं।", "कर्णप्रयाग में अलकनंदा और पिंडार नदी मिलती हैं।", "विष्णुप्रयाग में अलकनंदा और धौलीगंगा का संगम होता है।"], "revTipEn": "Revise all Panch Prayags in north-to-south order: Vishnu, Nand, Karna, Rudra, Devprayag.", "revTipHi": "उत्तराखंड के पांचों प्रयाग उत्तर से दक्षिण क्रम में (विष्णु, नंद, कर्ण, रुद्र, देवप्रयाग) जरूर रिवाइज करें।"}, {"id": 13, "subject": "History", "topic": "Modern History", "subtopic": "1857 Revolt", "topperTime": 21, "rightPct": 63, "en": "From which military cantonment did the Revolt of 1857 begin in Rajasthan?", "hi": "राजस्थान में 1857 की क्रांति की शुरुआत किस सैनिक छावनी से हुई थी?", "optsEn": ["Neemuch", "Nasirabad", "Erinpura", "Kherwara"], "optsHi": ["नीमच", "नसीराबाद", "एरिनपुरा", "खेरवाड़ा"], "ans": 1, "expEn": "The Revolt of 1857 in Rajasthan began on 28 May 1857 at Nasirabad Cantonment (Ajmer) by the 15th Bengal Native Infantry.", "expHi": "राजस्थान में 1857 की क्रांति की शुरुआत 28 मई 1857 को नसीराबाद छावनी (अजमेर) से 15वीं बंगाल नेटिव इन्फैंट्री के सैनिकों ने की थी। उस समय राजस्थान में कुल 6 सैनिक छावनियाँ थीं।", "trickEn": "28 May 1857 = Nasirabad (15th BNI). Kherwara & Beawar did NOT participate.", "trickHi": "ट्रिक: 28 मई 1857 = नसीराबाद (शुरुआत)। याद रखें: ब्यावर और खेरवाड़ा छावनियों ने क्रांति में भाग नहीं लिया था।", "optsWhyEn": ["Neemuch revolted later on 3 June 1857, after Nasirabad.", "Correct! Nasirabad was the first cantonment to revolt on 28 May 1857.", "Erinpura revolted on 21 August 1857 with the slogan 'Chalo Dilli, Maro Firangi'.", "Kherwara (along with Beawar) did NOT participate in the 1857 revolt."], "optsWhyHi": ["नीमच में क्रांति नसीराबाद के बाद 3 जून 1857 को हुई थी।", "सही उत्तर! नसीराबाद (28 मई 1857) से राजस्थान में क्रांति शुरू हुई।", "एरिनपुरा में क्रांति 21 अगस्त 1857 को हुई ('चलो दिल्ली, मारो फिरंगी')।", "खेरवाड़ा और ब्यावर छावनियों ने 1857 की क्रांति में भाग ही नहीं लिया था।"], "revTipEn": "Revise all 6 cantonments of 1857 Rajasthan and the Battles of Bithora & Chelawas (Auwa / Kushal Singh).", "revTipHi": "1857 की सभी 6 छावनियों की तारीखें और आउवा के ठाकुर कुशाल सिंह (बिथौड़ा व चेलावास युद्ध) रिवाइज करें।"}, {"id": 14, "subject": "Hindi", "topic": "संधि (Sandhi)", "subtopic": "गुण स्वर संधि", "topperTime": 16, "rightPct": 75, "en": "'महेन्द्र' शब्द का सही संधि-विच्छेद क्या है?", "hi": "'महेन्द्र' शब्द का सही संधि-विच्छेद क्या है?", "optsEn": ["मह + इन्द्र", "महा + इन्द्र", "महे + इन्द्र", "महा + ईन्द्र"], "optsHi": ["मह + इन्द्र", "महा + इन्द्र", "महे + इन्द्र", "महा + ईन्द्र"], "ans": 1, "expEn": "'महा + इन्द्र = महेन्द्र' में गुण स्वर संधि है। नियम के अनुसार आ + इ = ए बनता है।", "expHi": "'महेन्द्र' का सही संधि-विच्छेद 'महा + इन्द्र' है। यहाँ 'आ' + 'इ' मिलकर 'ए' बनाते हैं, जो 'गुण स्वर संधि' का उदाहरण है। ध्यान दें कि 'इन्द्र' में छोटी 'इ' होती है, बड़ी 'ई' नहीं।", "trickEn": "आ + इ = ए (एक मात्रा 'े' या 'ो' दिखे तो अक्सर गुण संधि होती है)।", "trickHi": "ट्रिक: शब्द के बीच में एक मात्रा (े, ो) दिखे तो गुण स्वर संधि (महा + इन्द्र = महेन्द्र)।", "optsWhyEn": ["'मह' सार्थक मूल शब्द नहीं है; सही शब्द 'महा' होता है।", "सही उत्तर! महा + इन्द्र (आ + इ = ए, गुण स्वर संधि)।", "'महे' कोई मूल संधि-पद नहीं है।", "'ईन्द्र' वर्तनी की दृष्टि से अशुद्ध है; सही वर्तनी 'इन्द्र' (छोटी इ) है।"], "optsWhyHi": ["'मह' सार्थक शब्द नहीं है; सही पूर्वपद 'महा' होता है।", "सही उत्तर! महा + इन्द्र = महेन्द्र (गुण स्वर संधि)।", "'महे' अशुद्ध विच्छेद है।", "'ईन्द्र' में बड़ी 'ई' गलत है; शुद्ध शब्द 'इन्द्र' होता है।"], "revTipEn": "Revise all 5 types of Swar Sandhi (Dirgha, Guna, Vriddhi, Yan, Ayadi) with 5 examples each.", "revTipHi": "स्वर संधि के पांचों भेद (दीर्घ, गुण, वृद्धि, यण, अयादि) की पहचान मात्राओं के साथ रिवाइज करें।"}, {"id": 15, "subject": "English", "topic": "Vocabulary", "subtopic": "Synonyms", "topperTime": 18, "rightPct": 70, "en": "Choose the correct synonym of the word 'BENEVOLENT'.", "hi": "'BENEVOLENT' शब्द का सही पर्यायवाची (Synonym) चुनें:", "optsEn": ["Cruel", "Kind", "Selfish", "Hostile"], "optsHi": ["Cruel (क्रूर)", "Kind (दयालु)", "Selfish (स्वार्थी)", "Hostile (शत्रुतापूर्ण)"], "ans": 1, "expEn": "'Benevolent' comes from the Latin root 'bene' (good/well) and means well-meaning, kind, or charitable. Its closest synonym is 'Kind'.", "expHi": "'Benevolent' लैटिन मूल शब्द 'Bene' (अच्छा/भला) से बना है, जिसका अर्थ 'दयालु' या 'परोपकारी' होता है। इसलिए इसका सही Synonym 'Kind' है।", "trickEn": "Root word 'BENE' = Good (Benefit, Benevolent, Benediction). 'MAL' = Bad (Malevolent).", "trickHi": "ट्रिक: जहाँ 'BENE' दिखे उसका मतलब 'अच्छा/दयालु' (Benefit, Benevolent) और 'MAL' मतलब 'बुरा' (Malevolent)।", "optsWhyEn": ["Cruel is an antonym (opposite) of benevolent.", "Correct! Kind means caring and generous, matching benevolent.", "Selfish is opposite in meaning to benevolent.", "Hostile means unfriendly or aggressive, the opposite of benevolent."], "optsWhyHi": ["Cruel (क्रूर) इसका विलोम (Antonym) है, पर्यायवाची नहीं।", "सही उत्तर! Kind (दयालु) Benevolent का सटीक पर्यायवाची है।", "Selfish (स्वार्थी) परोपकारी का उल्टा अर्थ देता है।", "Hostile (शत्रुतापूर्ण) भी इसका विलोम शब्द है।"], "revTipEn": "Learn root words (Bene, Mal, Phil, Omni, Chrono) to solve 50+ vocabulary questions effortlessly.", "revTipHi": "English Vocab के लिए Root Words (Bene, Mal, Phil, Omni, Chrono) रिवाइज करें।"}, {"id": 16, "subject": "General Science", "topic": "Biology", "subtopic": "Vitamins & Deficiency", "topperTime": 14, "rightPct": 82, "en": "Deficiency of Vitamin C causes which of the following diseases?", "hi": "विटामिन C की कमी से निम्नलिखित में से कौन-सा रोग होता है?", "optsEn": ["Rickets", "Scurvy", "Night Blindness", "Beriberi"], "optsHi": ["रिकेट्स", "स्कर्वी", "रतौंधी", "बेरी-बेरी"], "ans": 1, "expEn": "Vitamin C (Ascorbic Acid) is a water-soluble vitamin essential for collagen synthesis and gum health. Its deficiency causes Scurvy (bleeding gums and slow wound healing).", "expHi": "विटामिन C (रासायनिक नाम: एस्कॉर्बिक अम्ल) जल में घुलनशील विटामिन है। इसकी कमी से 'स्कर्वी' रोग होता है, जिसमें मसूड़ों से खून आना और घाव देर से भरना मुख्य लक्षण हैं। आंवला इसका सर्वोत्तम स्रोत है।", "trickEn": "C = Scurvy (Citrus fruits). Water-soluble vitamins = B & C ('WBC' -> Water: B, C).", "trickHi": "ट्रिक: जल में घुलनशील = B, C ('गई भैंस पानी में' → B, C)। C की कमी = स्कर्वी।", "optsWhyEn": ["Rickets is caused by Vitamin D deficiency.", "Correct! Vitamin C deficiency causes Scurvy.", "Night Blindness is caused by Vitamin A deficiency.", "Beriberi is caused by Vitamin B1 (Thiamine) deficiency."], "optsWhyHi": ["रिकेट्स (सूखा रोग) विटामिन D की कमी से होता है।", "सही उत्तर! विटामिन C की कमी से स्कर्वी रोग होता है।", "रतौंधी (Night Blindness) विटामिन A की कमी से होती है।", "बेरी-बेरी विटामिन B1 (थायमीन) की कमी से होता है।"], "revTipEn": "Revise chemical names of Vitamins A, B1, C, D, E, K using the trick 'Rath Ek Toffee' (Retinol, Thiamine, Ascorbic, Calciferol, Tocopherol, Phylloquinone).", "revTipHi": "सभी विटामिन के रासायनिक नाम ट्रिक 'रथ एक टॉफी' (रेटिनॉल, थायमीन, एस्कॉर्बिक, कैल्सीफेरोल, टोकोफेरोल, फिलोक्विनोन) से रिवाइज करें।"}, {"id": 17, "subject": "Computer", "topic": "Hardware & Memory", "subtopic": "Primary Memory", "topperTime": 16, "rightPct": 79, "en": "Which of the following is a volatile (temporary) memory in a computer?", "hi": "निम्नलिखित में से कौन-सी कंप्यूटर की एक अस्थायी (Volatile) मेमोरी है?", "optsEn": ["ROM", "RAM", "Hard Disk", "Pen Drive"], "optsHi": ["ROM", "RAM", "हार्ड डिस्क", "पेन ड्राइव"], "ans": 1, "expEn": "RAM (Random Access Memory) is volatile primary memory — all data stored in RAM is lost as soon as power is turned off. ROM, Hard Disk, and Pen Drive are non-volatile.", "expHi": "RAM (Random Access Memory) एक अस्थायी (Volatile) प्राइमरी मेमोरी है — कंप्यूटर बंद होते ही या बिजली जाने पर इसमें मौजूद डेटा मिट जाता है। ROM, हार्ड डिस्क और पेन ड्राइव स्थायी (Non-volatile) मेमोरी हैं।", "trickEn": "RAM = Volatile (Power off → Data Gone). ROM = Non-Volatile (Permanent).", "trickHi": "ट्रिक: RAM = लाइट गई तो डेटा साफ (Volatile)। ROM = स्थायी (Non-Volatile)।", "optsWhyEn": ["ROM (Read Only Memory) is non-volatile and retains boot instructions even without power.", "Correct! RAM is volatile primary memory.", "Hard Disk is non-volatile secondary storage.", "Pen Drive (Flash storage) is non-volatile."], "optsWhyHi": ["ROM स्थायी (Non-volatile) मेमोरी है, बिजली जाने पर इसका डेटा नहीं मिटता।", "सही उत्तर! RAM अस्थायी (Volatile) मेमोरी है।", "हार्ड डिस्क स्थायी (Non-volatile) सेकेंडरी स्टोरेज है।", "पेन ड्राइव (फ्लैश मेमोरी) भी स्थायी स्टोरेज है।"], "revTipEn": "Revise SRAM vs DRAM, Cache Memory speed hierarchy (Register > Cache > RAM > SSD/HDD), and ROM types (PROM, EPROM, EEPROM).", "revTipHi": "कंप्यूटर मेमोरी स्पीड क्रम (Register > Cache > RAM > SSD/HDD) और SRAM vs DRAM का अंतर रिवाइज करें।"}]};
+
+  let EXAMS = BUILTIN_DATA.exams;
+  let HERO_TESTS = BUILTIN_DATA.heroTests;
+  let TESTS_CATALOG = BUILTIN_DATA.tests;
+  let QUESTION_BANK = BUILTIN_DATA.questions;
+  let DEV_INFO = BUILTIN_DATA.developer;
+
+  const state = {
+    lang: 'hi',
+    selectedExams: ['cet'],
+    activeExam: 'Rajasthan CET',
+    onboarded: false,
+    screen: 'onboarding',
+    testTab: 'full',
+    searchQuery: '',
+    activeTest: null,
+    activeTestMode: 'full',
+    testQuestions: [],
+    currentIndex: 0,
+    answers: {},
+    reviews: new Set(),
+    remainingSec: 900,
+    timerId: null,
+    paused: false,
+    testHistory: [],
+    qHistory: {},
+    activeResult: null,
+    solFilter: 'all',
+    solIndex: 0,
+    reattemptMode: false,
+    reattemptPicks: {},
+    customSubjects: ['All'],
+    customTopic: 'All',
+    customSubtopic: 'All',
+    customCount: 6
+  };
+
+  function savePrefs() {
+    try {
+      localStorage.setItem('exampro_prefs', JSON.stringify({
+        lang: state.lang,
+        activeExam: state.activeExam,
+        selectedExams: state.selectedExams,
+        onboarded: state.onboarded,
+        testHistory: state.testHistory.slice(0, 50),
+        qHistory: state.qHistory
+      }));
+    } catch (e) {}
+  }
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem('exampro_prefs');
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p.lang) state.lang = p.lang;
+        if (p.activeExam) state.activeExam = p.activeExam;
+        if (Array.isArray(p.selectedExams) && p.selectedExams.length) state.selectedExams = p.selectedExams;
+        if (p.onboarded) state.onboarded = true;
+        if (Array.isArray(p.testHistory)) state.testHistory = p.testHistory;
+        if (p.qHistory && typeof p.qHistory === 'object') state.qHistory = p.qHistory;
+      }
+    } catch (e) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function copyFallback(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  function copyText(text, toastMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => { copyFallback(text); showToast(toastMsg); });
+    } else {
+      copyFallback(text);
+      showToast(toastMsg);
+    }
+  }
+
+  function formatToday() {
+    const d = new Date();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function go(screenName) {
+    state.screen = screenName;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + screenName).classList.add('active');
+
+    const nav = document.getElementById('bottom-nav');
+    const showNav = ['home', 'results-list'].includes(screenName);
+    nav.classList.toggle('hidden', !showNav);
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.nav === screenName);
+    });
+
+    if (screenName === 'home') renderHome();
+    if (screenName === 'tests') renderTests();
+    if (screenName === 'results-list') renderResultsList();
+    if (screenName === 'result') renderResultDetail();
+    if (screenName === 'solutions') renderSolutions();
+    window.scrollTo(0, 0);
+  }
+
+  function syncLangUI() {
+    document.querySelectorAll('.lang-pill').forEach(pill => {
+      pill.querySelectorAll('span').forEach(sp => sp.classList.toggle('on', sp.dataset.l === state.lang));
+    });
+    document.getElementById('t-select-exam').textContent = state.lang === 'hi' ? 'अपना एग्जाम चुनें' : 'Select Your Exam';
+    if (state.screen === 'live') renderLiveQuestion();
+    if (state.screen === 'solutions') renderSolutions();
+  }
+
+  function toggleLang() {
+    state.lang = state.lang === 'en' ? 'hi' : 'en';
+    savePrefs();
+    syncLangUI();
+  }
+
+  function renderExams() {
+    const grid = document.getElementById('exam-grid');
+    grid.innerHTML = '';
+    EXAMS.forEach(ex => {
+      const selected = state.selectedExams.includes(ex.id);
+      const card = document.createElement('div');
+      card.className = 'exam-card' + (selected ? ' selected' : '');
+      card.innerHTML = `<span class="check">✓</span><div class="exam-icon">${ex.icon}</div><div class="exam-name">${ex.name}</div>`;
+      card.addEventListener('click', () => {
+        if (state.selectedExams.includes(ex.id)) {
+          if (state.selectedExams.length > 1) state.selectedExams = state.selectedExams.filter(x => x !== ex.id);
+        } else {
+          state.selectedExams.push(ex.id);
+        }
+        const primary = EXAMS.find(e => e.id === state.selectedExams[0]);
+        state.activeExam = primary ? primary.name : EXAMS[0].name;
+        savePrefs();
+        renderExams();
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function renderHome() {
+    document.getElementById('home-exam-name').textContent = state.activeExam;
+    document.getElementById('home-live-date').textContent = '📅 ' + formatToday();
+
+    const carousel = document.getElementById('hero-carousel');
+    const dotsWrap = document.getElementById('carousel-dots');
+    carousel.innerHTML = '';
+    dotsWrap.innerHTML = '';
+
+    HERO_TESTS.forEach((ht, idx) => {
+      const card = document.createElement('div');
+      card.className = 'hero-card' + (idx > 0 ? ' prev-slide' : '');
+      card.innerHTML = `
+        <div class="hero-badges">
+          <span class="live-badge ${idx === 0 ? 'latest' : ''}">${ht.badge || (idx === 0 ? 'LATEST' : 'PREVIOUS')}</span>
+          <span class="upload-date-badge">📅 ${ht.uploadDate}</span>
+        </div>
+        <div class="hero-title">${ht.title}</div>
+        <div class="hero-sub">${ht.qs} Qs • ${ht.mins} Mins • +2 / -0.33</div>
+        <button class="hero-btn" data-hid="${ht.id}">Start Now →</button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        startTest({ id: ht.id, title: ht.title, qs: ht.qs, mins: ht.mins }, null, 'full');
+      });
+      carousel.appendChild(card);
+
+      const dot = document.createElement('span');
+      if (idx === 0) dot.className = 'on';
+      dotsWrap.appendChild(dot);
+    });
+
+    carousel.onscroll = () => {
+      const w = carousel.clientWidth || 1;
+      const activeIdx = Math.round(carousel.scrollLeft / w);
+      dotsWrap.querySelectorAll('span').forEach((d, i) => d.classList.toggle('on', i === activeIdx));
+    };
+  }
+
+  function renderTests() {
+    const list = document.getElementById('test-list');
+    const q = state.searchQuery.trim().toLowerCase();
+    const filtered = TESTS_CATALOG.filter(t => {
+      if (t.type !== state.testTab) return false;
+      if (!q) return true;
+      return (t.title || '').toLowerCase().includes(q) ||
+             (t.subject || '').toLowerCase().includes(q) ||
+             (t.topic || '').toLowerCase().includes(q);
+    });
+
+    list.innerHTML = '';
+    if (!filtered.length) {
+      list.innerHTML = '<div class="card muted" style="text-align:center;">No matching tests found.</div>';
+      return;
+    }
+
+    if (state.testTab === 'full') {
+      filtered.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'card test-card';
+        card.innerHTML = `
+          <div>
+            <h3 style="font-size:17.5px; margin-bottom:4px;">${t.title}</h3>
+            <div class="muted">❓ ${t.qs} Qs • ⏱ ${t.mins} Mins${t.uploadDate ? ' • 📅 ' + t.uploadDate : ''}</div>
+          </div>
+          <div class="test-card-footer">
+            <span class="muted">${state.activeExam}</span>
+            <button class="btn btn-primary btn-sm">Start</button>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', () => startTest(t, null, 'full'));
+        list.appendChild(card);
+      });
+    } else {
+      const grouped = {};
+      filtered.forEach(t => {
+        const s = t.subject || 'Other';
+        if (!grouped[s]) grouped[s] = [];
+        grouped[s].push(t);
+      });
+      Object.keys(grouped).forEach(subj => {
+        const hdr = document.createElement('div');
+        hdr.className = 'subj-group-title';
+        hdr.textContent = subj;
+        list.appendChild(hdr);
+
+        grouped[subj].forEach(t => {
+          const card = document.createElement('div');
+          card.className = 'card test-card';
+          card.innerHTML = `
+            <div>
+              <div style="font-size:12px; font-weight:800; color:var(--teal); margin-bottom:3px;">${t.topic || subj}</div>
+              <h3 style="font-size:16.5px; margin-bottom:4px;">${t.title}</h3>
+              <div class="muted">❓ ${t.qs} Qs • ⏱ ${t.mins} Mins</div>
+            </div>
+            <div class="test-card-footer">
+              <span class="muted">${subj}</span>
+              <button class="btn btn-primary btn-sm">Start</button>
+            </div>
+          `;
+          card.querySelector('button').addEventListener('click', () => startTest(t, null, 'single'));
+          list.appendChild(card);
+        });
+      });
+    }
+  }
+
+  function startTest(config, customQuestions, mode) {
+    clearInterval(state.timerId);
+    let qs = customQuestions ? [...customQuestions] : [...QUESTION_BANK];
+    if (!customQuestions && Array.isArray(config.questionIds) && config.questionIds.length) {
+      const idSet = new Set(config.questionIds);
+      qs = QUESTION_BANK.filter(q => idSet.has(q.id));
+    } else if (!customQuestions && config.subject && config.subject !== 'All') {
+      qs = qs.filter(q => q.subject === config.subject);
+    }
+    if (!customQuestions && config.qs && qs.length > config.qs) {
+      qs = qs.slice(0, config.qs);
+    }
+    if (!qs.length) {
+      showToast('No questions available in this selection');
+      return;
+    }
+    state.activeTest = config;
+    state.activeTestMode = mode || 'full';
+    state.testQuestions = qs;
+    state.currentIndex = 0;
+    state.answers = {};
+    state.reviews = new Set();
+    state.remainingSec = (config.mins || Math.max(3, qs.length * 2)) * 60;
+    state.paused = false;
+    document.getElementById('btn-pause').textContent = '⏸';
+
+    go('live');
+    renderLiveSubjects();
+    renderLiveQuestion();
+
+    state.timerId = setInterval(() => {
+      if (state.paused || state.screen !== 'live') return;
+      state.remainingSec--;
+      updateLiveTimer();
+      if (state.remainingSec <= 0) finishTest();
+    }, 1000);
+    updateLiveTimer();
+  }
+
+  function updateLiveTimer() {
+    const m = String(Math.floor(state.remainingSec / 60)).padStart(2, '0');
+    const s = String(state.remainingSec % 60).padStart(2, '0');
+    document.getElementById('live-timer').textContent = `${m}:${s}`;
+  }
+
+  function renderLiveSubjects() {
+    const wrap = document.getElementById('live-subject-pills');
+    const subjects = [...new Set(state.testQuestions.map(q => q.subject))];
+    const shouldShow = (state.activeTestMode === 'full') || (state.activeTestMode === 'custom' && subjects.length >= 1);
+    if (!shouldShow || state.activeTestMode === 'single') {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    const curSubj = state.testQuestions[state.currentIndex]?.subject;
+    wrap.innerHTML = '';
+    subjects.forEach(s => {
+      const btn = document.createElement('button');
+      btn.className = 'pill' + (s === curSubj ? ' active' : '');
+      btn.textContent = s;
+      btn.addEventListener('click', () => {
+        const idx = state.testQuestions.findIndex(q => q.subject === s);
+        if (idx >= 0) {
+          state.currentIndex = idx;
+          renderLiveQuestion();
+        }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderLiveQuestion() {
+    const q = state.testQuestions[state.currentIndex];
+    if (!q) return;
+    document.getElementById('live-q-num').textContent = `Q. ${state.currentIndex + 1} / ${state.testQuestions.length}`;
+    document.getElementById('live-q-text').textContent = state.lang === 'hi' ? q.hi : q.en;
+
+    const optsWrap = document.getElementById('live-options');
+    optsWrap.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+    const opts = state.lang === 'hi' ? q.optsHi : q.optsEn;
+    opts.forEach((optText, i) => {
+      const card = document.createElement('div');
+      card.className = 'option-card' + (state.answers[q.id] === i ? ' selected' : '');
+      card.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${optText}</span>`;
+      card.addEventListener('click', () => {
+        if (state.answers[q.id] === i) delete state.answers[q.id];
+        else state.answers[q.id] = i;
+        renderLiveQuestion();
+      });
+      optsWrap.appendChild(card);
+    });
+
+    const nextBtn = document.getElementById('btn-save-next');
+    nextBtn.textContent = state.currentIndex === state.testQuestions.length - 1 ? 'Submit Test ✓' : 'Save & Next →';
+    renderLiveSubjects();
+  }
+
+  function openQuestionHistory() {
+    const q = state.testQuestions[state.currentIndex];
+    if (!q) return;
+    const h = state.qHistory[q.id] || { correct: 0, wrong: 0, skipped: 0 };
+    document.getElementById('qh-correct').textContent = h.correct || 0;
+    document.getElementById('qh-wrong').textContent = h.wrong || 0;
+    document.getElementById('qh-skipped').textContent = h.skipped || 0;
+    const total = (h.correct || 0) + (h.wrong || 0) + (h.skipped || 0);
+    document.getElementById('qh-subtitle').textContent = total
+      ? `Is question ko aapne ab tak kul ${total} baar face kiya hai:`
+      : 'Ye question aap pehli baar attempt kar rahe hain (abhi tak 0 baar).';
+
+    const flagBtn = document.getElementById('btn-toggle-flag-review');
+    const isRev = state.reviews.has(q.id);
+    flagBtn.textContent = isRev ? '✓ Marked for Review (Tap to Unmark)' : '🔖 Mark for Review in Palette';
+    document.getElementById('modal-q-history').classList.add('open');
+  }
+
+  function openPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    state.testQuestions.forEach((q, idx) => {
+      const btn = document.createElement('button');
+      let cls = 'pal-dot';
+      if (state.reviews.has(q.id)) cls += ' review';
+      else if (state.answers[q.id] !== undefined) cls += ' answered';
+      if (idx === state.currentIndex) cls += ' current';
+      btn.className = cls;
+      btn.textContent = idx + 1;
+      btn.addEventListener('click', () => {
+        state.currentIndex = idx;
+        document.getElementById('modal-palette').classList.remove('open');
+        renderLiveQuestion();
+      });
+      grid.appendChild(btn);
+    });
+    document.getElementById('modal-palette').classList.add('open');
+  }
+
+  function finishTest() {
+    clearInterval(state.timerId);
+    const qs = state.testQuestions;
+    let correct = 0, wrong = 0, unattempted = 0;
+    const subjMap = {};
+    qs.forEach(q => {
+      if (!subjMap[q.subject]) subjMap[q.subject] = { total: 0, correct: 0 };
+      subjMap[q.subject].total++;
+      if (!state.qHistory[q.id]) state.qHistory[q.id] = { correct: 0, wrong: 0, skipped: 0 };
+      const pick = state.answers[q.id];
+      if (pick === undefined) {
+        unattempted++;
+        state.qHistory[q.id].skipped++;
+      } else if (pick === q.ans) {
+        correct++;
+        subjMap[q.subject].correct++;
+        state.qHistory[q.id].correct++;
+      } else {
+        wrong++;
+        state.qHistory[q.id].wrong++;
+      }
+    });
+    const attempted = correct + wrong;
+    const maxScore = qs.length * 2;
+    const rawScore = Math.max(0, +(correct * 2 - wrong * 0.33).toFixed(2));
+    const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+    const record = {
+      id: 'res_' + Date.now(),
+      title: state.activeTest?.title || 'Mock Test',
+      date: formatToday(),
+      questionIds: qs.map(q => q.id),
+      answers: { ...state.answers },
+      correct, wrong, attempted, unattempted,
+      score: rawScore, maxScore, accuracy, subjMap
+    };
+    state.testHistory.unshift(record);
+    state.activeResult = record;
+    savePrefs();
+    go('result');
+  }
+
+  function renderResultsList() {
+    const list = document.getElementById('results-history-list');
+    list.innerHTML = '';
+    if (!state.testHistory.length) {
+      list.innerHTML = `
+        <div class="card" style="text-align:center; padding:32px 20px; display:flex; flex-direction:column; gap:12px; align-items:center;">
+          <div style="font-size:36px;">📊</div>
+          <h3>Abhi koi test attempt nahi kiya</h3>
+          <p class="muted">Jaise hi aap koi mock test ya custom test submit karenge, uska result yahan list me save ho jayega.</p>
+          <button class="btn btn-primary btn-sm" id="btn-empty-start">Start First Mock →</button>
+        </div>
+      `;
+      document.getElementById('btn-empty-start').addEventListener('click', () => {
+        startTest(HERO_TESTS[0], null, 'full');
+      });
+      return;
+    }
+
+    state.testHistory.forEach(rec => {
+      const card = document.createElement('div');
+      card.className = 'card history-card';
+      card.innerHTML = `
+        <div>
+          <h3 style="font-size:16.5px; margin-bottom:4px;">${rec.title}</h3>
+          <div class="muted">📅 ${rec.date} • Accuracy ${rec.accuracy}%</div>
+        </div>
+        <div style="text-align:right; flex-shrink:0;">
+          <div style="font-size:18px; font-weight:800; color:var(--primary);">${rec.score}/${rec.maxScore}</div>
+          <div style="font-size:12px; font-weight:700; color:var(--teal);">View →</div>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        state.activeResult = rec;
+        go('result');
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function renderResultDetail() {
+    const r = state.activeResult || state.testHistory[0];
+    if (!r) { go('results-list'); return; }
+    state.activeResult = r;
+
+    document.getElementById('result-title').textContent = r.title;
+    document.getElementById('res-score').textContent = `${r.score} / ${r.maxScore}`;
+    document.getElementById('res-accuracy').textContent = `${r.accuracy}%`;
+    document.getElementById('res-date-lbl').textContent = `📅 ${r.date}`;
+
+    document.getElementById('bd-attempted').textContent = r.attempted;
+    document.getElementById('bd-unattempted').textContent = r.unattempted;
+    document.getElementById('bd-correct').textContent = r.correct;
+    document.getElementById('bd-incorrect').textContent = r.wrong;
+
+    const circ = 326.7;
+    const ratio = r.maxScore > 0 ? Math.min(1, r.score / r.maxScore) : 0;
+    document.getElementById('score-ring-arc').setAttribute('stroke-dashoffset', String(circ * (1 - ratio)));
+
+    const list = document.getElementById('subject-perf-list');
+    list.innerHTML = '';
+    Object.keys(r.subjMap || {}).forEach(sub => {
+      const s = r.subjMap[sub];
+      const acc = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+      const isStrong = acc >= 65;
+      const row = document.createElement('div');
+      row.className = 'subj-row';
+      row.innerHTML = `
+        <div>
+          <div style="font-size:15.5px; font-weight:700;">${sub}</div>
+          <div class="muted">${s.correct}/${s.total} • ${acc}% Accuracy</div>
+        </div>
+        <span class="status-pill ${isStrong ? 'strong' : 'weak'}">${isStrong ? 'Strong' : 'Weak'}</span>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function getResultQuestions(r) {
+    if (!r) return [];
+    const byId = new Map(QUESTION_BANK.map(q => [q.id, q]));
+    return (r.questionIds || []).map(id => byId.get(id)).filter(Boolean);
+  }
+
+  function getFilteredSolutions() {
+    const r = state.activeResult;
+    const qs = getResultQuestions(r);
+    return qs.filter(q => {
+      const pick = r.answers[q.id];
+      if (state.solFilter === 'correct') return pick === q.ans;
+      if (state.solFilter === 'wrong') return pick !== undefined && pick !== q.ans;
+      return true;
+    });
+  }
+
+  function renderSolutions() {
+    const r = state.activeResult;
+    if (!r) { go('results-list'); return; }
+    const allQs = getResultQuestions(r);
+    document.getElementById('cnt-all').textContent = allQs.length;
+    document.getElementById('cnt-cor').textContent = r.correct;
+    document.getElementById('cnt-wrg').textContent = r.wrong;
+    document.getElementById('reattempt-switch').classList.toggle('on', state.reattemptMode);
+
+    document.querySelectorAll('#sol-filters .pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.f === state.solFilter);
+    });
+
+    const list = getFilteredSolutions();
+    const body = document.getElementById('sol-body');
+    if (!list.length) {
+      body.innerHTML = '<div class="card muted" style="text-align:center;">No questions in this filter.</div>';
+      return;
+    }
+    if (state.solIndex >= list.length) state.solIndex = 0;
+    const q = list[state.solIndex];
+    const isHi = state.lang === 'hi';
+    const userPick = state.reattemptMode ? state.reattemptPicks[q.id] : r.answers[q.id];
+    const reveal = !state.reattemptMode || state.reattemptPicks[q.id] !== undefined;
+    const letters = ['A', 'B', 'C', 'D'];
+    const opts = isHi ? q.optsHi : q.optsEn;
+
+    let optsHtml = '';
+    opts.forEach((txt, i) => {
+      let cls = 'option-card';
+      let tag = '';
+      if (reveal) {
+        if (i === q.ans) {
+          cls += ' correct';
+          tag = `<span class="opt-tag correct">${isHi ? 'सही उत्तर ✓' : 'Correct ✓'}</span>`;
+        } else if (i === userPick && userPick !== q.ans) {
+          cls += ' wrong';
+          tag = `<span class="opt-tag wrong">${isHi ? 'आपका उत्तर ✗' : 'Your Answer ✗'}</span>`;
+        }
+      }
+      optsHtml += `<div class="${cls}" data-opt="${i}"><span class="opt-letter">${letters[i]}</span><span>${txt}</span>${tag}</div>`;
+    });
+
+    const expText = isHi ? (q.expHi || q.expEn) : (q.expEn || q.expHi);
+    const trickText = isHi ? (q.trickHi || q.trickEn) : (q.trickEn || q.trickHi);
+
+    body.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="pill" style="background:var(--primary-soft); color:var(--primary); border:none;">Q. ${state.solIndex + 1} / ${list.length}</span>
+          <span class="muted" style="font-size:12.5px;">${q.subject} • ${q.topic}</span>
+        </div>
+        <div style="font-size:16.5px; font-weight:700; margin-bottom:14px;">${isHi ? q.hi : q.en}</div>
+        <div class="options-list" id="sol-options-wrap">${optsHtml}</div>
+      </div>
+      ${reveal ? `
+      <div class="card">
+        <h3 style="margin-bottom:8px;">💡 ${isHi ? 'विस्तृत व्याख्या (Detailed Solution)' : 'Detailed Solution'}</h3>
+        <p style="font-size:14.5px; color:var(--text); line-height:1.6;">${expText}</p>
+        <div class="trick-box">⚡ <strong>${isHi ? 'शॉर्ट ट्रिक:' : 'Short Trick:'}</strong> ${trickText}</div>
+      </div>` : `<div class="card muted" style="text-align:center;">${isHi ? 'री-अटेम्प्ट करने के लिए ऊपर कोई विकल्प चुनें।' : 'Tap an option above to re-attempt this question.'}</div>`}
+    `;
+
+    if (state.reattemptMode) {
+      body.querySelectorAll('#sol-options-wrap .option-card').forEach(el => {
+        el.addEventListener('click', () => {
+          state.reattemptPicks[q.id] = Number(el.dataset.opt);
+          renderSolutions();
+        });
+      });
+    }
+  }
+
+  function openAITutor() {
+    const list = getFilteredSolutions();
+    const q = list[state.solIndex];
+    const r = state.activeResult;
+    if (!q || !r) return;
+
+    const isHi = state.lang === 'hi';
+    const userPick = state.reattemptMode ? state.reattemptPicks[q.id] : r.answers[q.id];
+    const opts = isHi ? q.optsHi : q.optsEn;
+    const whys = isHi ? (q.optsWhyHi || q.optsWhyEn || []) : (q.optsWhyEn || q.optsWhyHi || []);
+    const letters = ['A', 'B', 'C', 'D'];
+
+    const mainHead = document.getElementById('ai-main-heading');
+    const mainBody = document.getElementById('ai-main-body');
+    const revHead = document.getElementById('ai-rev-heading');
+    const revBody = document.getElementById('ai-rev-body');
+    const trickHead = document.getElementById('ai-trick-heading');
+    const trickText = document.getElementById('ai-trick-text');
+
+    document.getElementById('ai-modal-title').textContent = isHi ? '✨ AI ट्यूटर गाइड' : '✨ AI Tutor Guide';
+    trickHead.textContent = isHi ? '💡 एग्जाम शॉर्टकट ट्रिक' : '💡 EXAM SHORTCUT TRICK';
+    trickText.textContent = isHi ? (q.trickHi || q.trickEn) : (q.trickEn || q.trickHi);
+
+    revHead.textContent = isHi ? '📚 आगे क्या रिवीजन करें (Revision Tips)' : '📚 WHAT TO REVISE NEXT';
+    revBody.textContent = isHi ? (q.revTipHi || q.revTipEn) : (q.revTipEn || q.revTipHi);
+
+    if (userPick !== undefined && userPick !== q.ans) {
+      const chosenTxt = opts[userPick];
+      const correctTxt = opts[q.ans];
+      const whyWrong = whys[userPick] || '';
+      const whyRight = whys[q.ans] || '';
+      mainHead.textContent = isHi
+        ? `❌ आपने '${chosenTxt}' क्यों गलत चुना?`
+        : `❌ Why your choice '${chosenTxt}' is incorrect`;
+      mainBody.innerHTML = isHi
+        ? `<p style="margin-bottom:8px;"><strong>आपका विकल्प (${letters[userPick]}) '${chosenTxt}':</strong> ${whyWrong}</p>
+           <p><strong>सही उत्तर (${letters[q.ans]}) '${correctTxt}':</strong> ${whyRight}</p>`
+        : `<p style="margin-bottom:8px;"><strong>Your choice (${letters[userPick]}) '${chosenTxt}':</strong> ${whyWrong}</p>
+           <p><strong>Correct answer (${letters[q.ans]}) '${correctTxt}':</strong> ${whyRight}</p>`;
+    } else {
+      mainHead.textContent = userPick === q.ans
+        ? (isHi ? '✅ शाबाश! सही उत्तर — जानें बाकी 3 विकल्प क्यों गलत हैं' : '✅ Correct! Here is why the other 3 options are wrong')
+        : (isHi ? '🔍 सही उत्तर और बाकी 3 विकल्पों का विश्लेषण' : '🔍 Correct answer & why the other 3 options are wrong');
+
+      let html = '';
+      opts.forEach((optTxt, idx) => {
+        if (idx === q.ans) return;
+        html += `<p style="margin-bottom:7px;">• <strong>(${letters[idx]}) ${optTxt}:</strong> ${whys[idx] || ''}</p>`;
+      });
+      mainBody.innerHTML = html;
+    }
+
+    document.getElementById('modal-ai').classList.add('open');
+  }
+
+  function getMatchingCustomQuestions() {
+    return QUESTION_BANK.filter(q => {
+      const sOk = state.customSubjects.includes('All') || state.customSubjects.includes(q.subject);
+      const tOk = state.customTopic === 'All' || q.topic === state.customTopic;
+      const stOk = state.customSubtopic === 'All' || q.subtopic === state.customSubtopic;
+      return sOk && tOk && stOk;
+    });
+  }
+
+  function renderCustomBuilder() {
+    const subjWrap = document.getElementById('custom-subj-picks');
+    const allSubjs = ['All', ...new Set(QUESTION_BANK.map(q => q.subject))];
+    subjWrap.innerHTML = '';
+    allSubjs.forEach(s => {
+      const btn = document.createElement('button');
+      const isActive = state.customSubjects.includes(s);
+      btn.className = 'pill' + (isActive ? ' active' : '');
+      btn.textContent = s === 'All' ? 'All Subjects' : s;
+      btn.addEventListener('click', () => {
+        if (s === 'All') {
+          state.customSubjects = ['All'];
+        } else {
+          state.customSubjects = state.customSubjects.filter(x => x !== 'All');
+          if (state.customSubjects.includes(s)) {
+            state.customSubjects = state.customSubjects.filter(x => x !== s);
+            if (!state.customSubjects.length) state.customSubjects = ['All'];
+          } else {
+            state.customSubjects.push(s);
+          }
+        }
+        state.customTopic = 'All';
+        state.customSubtopic = 'All';
+        renderCustomBuilder();
+      });
+      subjWrap.appendChild(btn);
+    });
+
+    const subjQs = QUESTION_BANK.filter(q => state.customSubjects.includes('All') || state.customSubjects.includes(q.subject));
+    const topics = ['All', ...new Set(subjQs.map(q => q.topic))];
+    if (!topics.includes(state.customTopic)) state.customTopic = 'All';
+    const topicSel = document.getElementById('custom-topic-select');
+    topicSel.innerHTML = topics.map(t => `<option value="${t}" ${t === state.customTopic ? 'selected' : ''}>${t === 'All' ? 'All Topics' : t}</option>`).join('');
+
+    const topicQs = subjQs.filter(q => state.customTopic === 'All' || q.topic === state.customTopic);
+    const subtopics = ['All', ...new Set(topicQs.map(q => q.subtopic))];
+    if (!subtopics.includes(state.customSubtopic)) state.customSubtopic = 'All';
+    const subSel = document.getElementById('custom-subtopic-select');
+    subSel.innerHTML = subtopics.map(st => `<option value="${st}" ${st === state.customSubtopic ? 'selected' : ''}>${st === 'All' ? 'All Subtopics' : st}</option>`).join('');
+
+    const matched = getMatchingCustomQuestions();
+    const maxQ = Math.max(1, matched.length);
+    const range = document.getElementById('custom-q-range');
+    range.max = String(maxQ);
+    if (state.customCount > maxQ) state.customCount = maxQ;
+    if (state.customCount < 1) state.customCount = 1;
+    range.value = String(state.customCount);
+    document.getElementById('custom-q-val').textContent = state.customCount;
+    document.getElementById('custom-match-info').textContent = `(of ${matched.length} available)`;
+  }
+
+  function applyLiveData(data) {
+    if (!data || typeof data !== 'object') return false;
+    if (data.appTitle) document.title = data.appTitle;
+    if (data.developer) {
+      DEV_INFO = data.developer;
+      document.getElementById('dev-name').textContent = DEV_INFO.name || 'MOHIT GURJAR';
+      document.getElementById('dev-telegram').textContent = DEV_INFO.telegram || '@mohitgurjarv';
+    }
+    if (Array.isArray(data.exams) && data.exams.length) {
+      EXAMS = data.exams;
+      if (!EXAMS.some(e => e.name === state.activeExam)) {
+        state.activeExam = EXAMS[0].name;
+        state.selectedExams = [EXAMS[0].id];
+      }
+    }
+    if (Array.isArray(data.heroTests) && data.heroTests.length) HERO_TESTS = data.heroTests;
+    if (Array.isArray(data.questions) && data.questions.length) QUESTION_BANK = data.questions;
+    if (Array.isArray(data.tests) && data.tests.length) TESTS_CATALOG = data.tests;
+
+    renderExams();
+    renderCustomBuilder();
+    if (state.screen === 'home') renderHome();
+    if (state.screen === 'tests') renderTests();
+    return true;
+  }
+
+  async function syncLiveData(manual) {
+    if (!manual) {
+      try {
+        const cached = localStorage.getItem('exampro_live_cache');
+        if (cached) applyLiveData(JSON.parse(cached));
+      } catch (e) {}
+    }
+    try {
+      const res = await fetch('./tests.json?v=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('no-remote');
+      const data = await res.json();
+      if (data.appVersion && data.appVersion !== APP_VERSION && location.protocol.startsWith('http')) {
+        const urlVer = new URLSearchParams(location.search).get('v');
+        if (urlVer !== String(data.appVersion)) {
+          location.replace(location.pathname + '?v=' + encodeURIComponent(data.appVersion));
+          return;
+        }
+      }
+      if (applyLiveData(data)) {
+        try { localStorage.setItem('exampro_live_cache', JSON.stringify(data)); } catch (e) {}
+        if (manual) showToast('Latest tests synced!');
+      }
+    } catch (e) {
+      if (manual) showToast('Offline / using built-in tests');
+    }
+  }
+
+  document.getElementById('toggle-lang-1').addEventListener('click', toggleLang);
+  document.getElementById('toggle-lang-live').addEventListener('click', toggleLang);
+  document.getElementById('toggle-lang-sol').addEventListener('click', toggleLang);
+
+  document.getElementById('btn-onboard-back').addEventListener('click', () => go('home'));
+  document.getElementById('btn-continue').addEventListener('click', () => { state.onboarded = true; savePrefs(); go('home'); });
+  document.getElementById('btn-skip').addEventListener('click', () => { state.onboarded = true; savePrefs(); go('home'); });
+
+  document.getElementById('btn-exam-switcher').addEventListener('click', () => go('onboarding'));
+  document.getElementById('btn-sync-live').addEventListener('click', () => syncLiveData(true));
+  document.getElementById('btn-profile-avatar').addEventListener('click', () => {
+    document.getElementById('modal-dev').classList.add('open');
+  });
+  document.getElementById('close-dev').addEventListener('click', () => document.getElementById('modal-dev').classList.remove('open'));
+  document.getElementById('btn-copy-tg').addEventListener('click', () => copyText(DEV_INFO.telegram || '@mohitgurjarv', 'Telegram ID copied!'));
+
+  document.getElementById('qa-pyq').addEventListener('click', () => {
+    state.testTab = 'full';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'full'));
+    go('tests');
+  });
+  document.getElementById('qa-custom').addEventListener('click', () => {
+    renderCustomBuilder();
+    document.getElementById('modal-custom').classList.add('open');
+  });
+
+  document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => go(btn.dataset.nav)));
+
+  document.getElementById('btn-tests-back').addEventListener('click', () => go('home'));
+  document.getElementById('btn-toggle-search').addEventListener('click', () => {
+    const box = document.getElementById('search-box-wrap');
+    const isOpen = box.style.display !== 'none';
+    box.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) document.getElementById('test-search-input').focus();
+  });
+  document.getElementById('test-search-input').addEventListener('input', e => {
+    state.searchQuery = e.target.value;
+    renderTests();
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.testTab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderTests();
+    });
+  });
+
+  document.getElementById('close-custom').addEventListener('click', () => document.getElementById('modal-custom').classList.remove('open'));
+  document.getElementById('custom-topic-select').addEventListener('change', e => {
+    state.customTopic = e.target.value;
+    state.customSubtopic = 'All';
+    renderCustomBuilder();
+  });
+  document.getElementById('custom-subtopic-select').addEventListener('change', e => {
+    state.customSubtopic = e.target.value;
+    renderCustomBuilder();
+  });
+  document.getElementById('custom-q-range').addEventListener('input', e => {
+    state.customCount = Number(e.target.value);
+    document.getElementById('custom-q-val').textContent = state.customCount;
+  });
+  document.getElementById('btn-start-custom').addEventListener('click', () => {
+    const matched = getMatchingCustomQuestions().slice(0, state.customCount);
+    if (!matched.length) { showToast('No matching questions'); return; }
+    document.getElementById('modal-custom').classList.remove('open');
+    const label = state.customTopic !== 'All' ? state.customTopic : (state.customSubjects.includes('All') ? 'All Subjects' : state.customSubjects.join(', '));
+    startTest({ id: 'custom_' + Date.now(), title: `Custom: ${label}`, qs: matched.length, mins: Math.max(3, matched.length * 2) }, matched, 'custom');
+  });
+
+  document.getElementById('btn-open-palette').addEventListener('click', openPalette);
+  document.getElementById('close-palette').addEventListener('click', () => document.getElementById('modal-palette').classList.remove('open'));
+  document.getElementById('btn-mark-review').addEventListener('click', openQuestionHistory);
+  document.getElementById('close-q-history').addEventListener('click', () => document.getElementById('modal-q-history').classList.remove('open'));
+  document.getElementById('btn-toggle-flag-review').addEventListener('click', () => {
+    const q = state.testQuestions[state.currentIndex];
+    if (!q) return;
+    if (state.reviews.has(q.id)) state.reviews.delete(q.id);
+    else state.reviews.add(q.id);
+    openQuestionHistory();
+  });
+  document.getElementById('btn-save-next').addEventListener('click', () => {
+    if (state.currentIndex < state.testQuestions.length - 1) {
+      state.currentIndex++;
+      renderLiveQuestion();
+    } else {
+      openSubmitConfirm();
+    }
+  });
+  document.getElementById('btn-pause').addEventListener('click', () => {
+    state.paused = !state.paused;
+    document.getElementById('btn-pause').textContent = state.paused ? '▶' : '⏸';
+    showToast(state.paused ? 'Test Paused' : 'Test Resumed');
+  });
+
+  function openSubmitConfirm() {
+    const ansCount = Object.keys(state.answers).length;
+    document.getElementById('confirm-title').textContent = 'Submit Test?';
+    document.getElementById('confirm-desc').textContent = `You answered ${ansCount} out of ${state.testQuestions.length} questions.`;
+    document.getElementById('modal-confirm').classList.add('open');
+  }
+  document.getElementById('btn-submit-test').addEventListener('click', openSubmitConfirm);
+  document.getElementById('confirm-cancel').addEventListener('click', () => document.getElementById('modal-confirm').classList.remove('open'));
+  document.getElementById('confirm-ok').addEventListener('click', () => {
+    document.getElementById('modal-confirm').classList.remove('open');
+    finishTest();
+  });
+
+  document.getElementById('btn-result-back').addEventListener('click', () => go('results-list'));
+  document.getElementById('btn-share-result').addEventListener('click', () => {
+    const r = state.activeResult;
+    if (!r) return;
+    copyText(`I scored ${r.score}/${r.maxScore} (${r.accuracy}% Accuracy) in ${r.title}!`, 'Result copied to share!');
+  });
+  document.getElementById('btn-view-solutions').addEventListener('click', () => {
+    state.solFilter = 'all';
+    state.solIndex = 0;
+    state.reattemptMode = false;
+    state.reattemptPicks = {};
+    go('solutions');
+  });
+  document.getElementById('btn-reattempt-wrong').addEventListener('click', () => {
+    const r = state.activeResult;
+    if (!r) return;
+    const qs = getResultQuestions(r).filter(q => r.answers[q.id] !== q.ans);
+    if (!qs.length) { showToast('Zero wrong questions! Great job!'); return; }
+    startTest({ id: 'reattempt_' + Date.now(), title: 'Re-attempt Wrong Qs', qs: qs.length, mins: Math.max(3, qs.length * 2) }, qs, 'custom');
+  });
+
+  document.getElementById('btn-sol-back').addEventListener('click', () => go('result'));
+  document.getElementById('btn-toggle-reattempt').addEventListener('click', () => {
+    state.reattemptMode = !state.reattemptMode;
+    state.reattemptPicks = {};
+    renderSolutions();
+  });
+  document.querySelectorAll('#sol-filters .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      state.solFilter = p.dataset.f;
+      state.solIndex = 0;
+      renderSolutions();
+    });
+  });
+  document.getElementById('btn-sol-prev').addEventListener('click', () => {
+    const list = getFilteredSolutions();
+    if (!list.length) return;
+    state.solIndex = (state.solIndex - 1 + list.length) % list.length;
+    renderSolutions();
+  });
+  document.getElementById('btn-sol-next').addEventListener('click', () => {
+    const list = getFilteredSolutions();
+    if (!list.length) return;
+    state.solIndex = (state.solIndex + 1) % list.length;
+    renderSolutions();
+  });
+  document.getElementById('btn-ask-ai').addEventListener('click', openAITutor);
+  document.getElementById('close-ai').addEventListener('click', () => document.getElementById('modal-ai').classList.remove('open'));
+  document.getElementById('btn-ai-gotit').addEventListener('click', () => document.getElementById('modal-ai').classList.remove('open'));
+
+  document.querySelectorAll('.modal-backdrop').forEach(mb => {
+    mb.addEventListener('click', e => { if (e.target === mb) mb.classList.remove('open'); });
+  });
+
+  loadPrefs();
+  renderExams();
+  renderCustomBuilder();
+  syncLangUI();
+  if (state.onboarded) go('home');
+  syncLiveData(false);
+})();
+</script>
+</body>
+</html>
