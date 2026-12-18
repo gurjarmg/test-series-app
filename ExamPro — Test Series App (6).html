@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ExamPro — Test Series App</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #F8FAFC; font-family: system-ui, -apple-system, sans-serif; display: flex; align-items: center; justify-content: center; }
+  .box { text-align: center; padding: 24px; max-width: 320px; }
+  .spin { width: 38px; height: 38px; border: 3.5px solid #E2E8F0; border-top-color: #3B49DF; border-radius: 50%; animation: s .75s linear infinite; margin: 0 auto 14px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .t { font-size: 16px; font-weight: 700; color: #0F172A; margin: 0 0 6px; }
+  .sub { font-size: 13px; color: #64748B; margin: 0; }
+  .btn { margin-top: 16px; padding: 10px 20px; border: none; border-radius: 10px; background: #3B49DF; color: #fff; font-weight: 600; font-size: 14px; display: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="spin" id="sp"></div>
+  <p class="t" id="ti">ExamPro</p>
+  <p class="sub" id="su">Loading latest app &amp; tests...</p>
+  <button class="btn" id="rb" onclick="location.reload()">Retry</button>
+</div>
+<script>
+(async function() {
+  const SYNC_URL = 'https://script.google.com/macros/s/AKfycbxjRiF746Y_qdFCmQD810UCt5ztnz1yGRBKtIrQ-FhEzUZn2SFIVyiNoJ8zPHxd1BqhKw/exec';
+  const CACHE_KEY = 'exampro_ui_cache_v1';
+
+  function mount(html) {
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  let liveHtml = null;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 7000);
+    const res = await fetch(SYNC_URL + '?file=ui&v=' + Date.now(), { redirect: 'follow', signal: ctrl.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const txt = await res.text();
+      if (txt && txt.trim().toLowerCase().startsWith('<!doctype html')) {
+        liveHtml = txt;
+        try { localStorage.setItem(CACHE_KEY, txt); } catch (e) {}
+      }
+    }
+  } catch (e) {}
+
+  if (liveHtml) {
+    mount(liveHtml);
+    return;
+  }
+
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached && cached.trim().toLowerCase().startsWith('<!doctype html')) {
+      mount(cached);
+      return;
+    }
+  } catch (e) {}
+
+  document.getElementById('sp').style.display = 'none';
+  document.getElementById('ti').textContent = 'Sync Pending';
+  document.getElementById('su').textContent = 'Could not load app UI from Drive. Check internet or Apps Script deployment.';
+  document.getElementById('rb').style.display = 'inline-block';
+})();
+</script>
+</body>
+</html>
